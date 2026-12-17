@@ -39,7 +39,7 @@ h1{font-size:clamp(48px,15.5vw,84px);line-height:1.02;font-weight:900;color:var(
 <div id="say" role="status"></div><div id="toast" role="status"></div>
 <div class="ui" id="bottom"><div id="acts"><button id="turn">轉向</button><button id="snip">剪！</button><button id="serve" hidden>上菜</button></div><span id="hint"></span>
 <div id="bar"><button data-k="tongs">夾子</button><button data-k="ladle">漏勺</button><button data-k="scissors">剪刀</button><button data-k="white">白醬</button><button data-k="orange">橘醬</button></div></div>
-<div class="ui" id="title"><h1>晚餐<br>吃肉圓</h1><p>夾、炸、撈、剪、淋，親手做一碗給等在前面的客人。</p><button class="go" id="start">開始營業</button><small>人物模型：<a href="https://sketchfab.com/3d-models/dhara-female-charactor-ff90998086d448de8b9445bbc3666ce5" target="_blank" rel="noopener">Dhara</a>、<a href="https://sketchfab.com/3d-models/anil-charactor-cd288632a2c14f018d4a27fc2c4e2f02" target="_blank" rel="noopener">Anil</a>，作者 Vaibhav207，<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>，已修改</small></div>
+<div class="ui" id="title"><h1>晚餐<br>吃肉圓</h1><p>夾、炸、撈、瀝、剪、淋，親手做給等在前面的客人。</p><button class="go" id="start">開始營業</button><small>人物模型：<a href="https://sketchfab.com/3d-models/dhara-female-charactor-ff90998086d448de8b9445bbc3666ce5" target="_blank" rel="noopener">Dhara</a>、<a href="https://sketchfab.com/3d-models/anil-charactor-cd288632a2c14f018d4a27fc2c4e2f02" target="_blank" rel="noopener">Anil</a>，作者 Vaibhav207，<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>，已修改</small></div>
 <div class="ui" id="result"><div class="sheet"><div class="hd"><span id="total"></span><div><div id="rank"></div><div id="best"></div></div></div><p id="quote"></p><div id="rows"></div><p id="log"></p><div class="two"><button id="again">再做一次</button><button class="go" id="next">下一位客人</button></div></div></div>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
@@ -58,13 +58,13 @@ const PEOPLE = {"names":["body","upperarm_l","lowerarm_l","hand_l","index_01_l",
 // =====================================================================================
 const G = 42, POT = {x: 0, z: 0, r: 1.5, rim: 1.0, oil: 0.66, floor: 0.1};
 const PLATE = {x: -1.2, z: 3.65}, WORK = {x: 1.12, z: 3.5}, RACK = 2.42, RACK_Y = 1.08;
-const BOWL_R = 0.95, BOWL_H = 0.6;
+let BOWL_R = 0.95, BD = 0; const BOWL_H = 0.6, setBowl = d => { BD = d; BOWL_R = 0.95 + d; }; // BD：大碗（一次兩三顆）比小碗多出的半徑
 const DISH_R = 0.66;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const lerp = (a, b, k) => a + (b - a) * k;
 const smooth = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
-const bowlY = r => 0.07 + (BOWL_H - 0.1) * Math.pow(r / BOWL_R, 2.7);
-const bowlSlope = r => (BOWL_H - 0.1) * 2.7 / BOWL_R * Math.pow(r / BOWL_R, 1.7);
+const bowlY = r => 0.07 + (BOWL_H - 0.1) * Math.pow(Math.max(0, r - BD) / 0.95, 2.7);
+const bowlSlope = r => (BOWL_H - 0.1) * 2.7 / 0.95 * Math.pow(Math.max(0, r - BD) / 0.95, 1.7);
 
 const plateY = r => r < 0.95 ? 0.065 : r < 1.17 ? 0.065 + (r - 0.95) * 0.45 : r < 1.23 ? 0.175 : 0.005;
 
@@ -302,7 +302,7 @@ class Soft {
 // =====================================================================================
 class Sauce {
   constructor(material) {
-    const N = this.N = 58, n = N * N; this.half = BOWL_R - 0.01; this.cell = 2 * this.half / (N - 1);
+    const N = this.N = Math.round(58 * BOWL_R / 0.95), n = N * N; this.half = BOWL_R - 0.01; this.cell = 2 * this.half / (N - 1);
     this.B = new Float32Array(n); this.T = new Float32Array(n); this.C = new Float32Array(n); this.F = new Float32Array(n); this.in = new Uint8Array(n);
     this.white = 0; this.orange = 0; this.live = 0; this.dirty = true;
     const g = this.geo = new THREE.BufferGeometry(), pos = new Float32Array(n * 3), idx = [];
@@ -418,7 +418,7 @@ const grime = canvasTex(512, 512, g => { g.fillStyle = '#2a2523'; g.fillRect(0, 
     for (let i = 0; i < 80; i++) { const x = rnd(w), y = rnd(h), r = rnd(6, 70), k = g.createRadialGradient(x, y, 0, x, y, r); k.addColorStop(0, `rgba(86,58,28,${rnd(0.05, 0.22)})`); k.addColorStop(1, 'rgba(86,58,28,0)'); g.fillStyle = k; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
   });
   const rough = canvasTex(256, 256, g => { g.fillStyle = '#6a6a6a'; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 260; i++) { const x = rnd(256), y = rnd(256), r = rnd(3, 26), k = g.createRadialGradient(x, y, 0, x, y, r), c = Math.random() < 0.5 ? 25 : 170; k.addColorStop(0, `rgba(${c},${c},${c},.3)`); k.addColorStop(1, `rgba(${c},${c},${c},0)`); g.fillStyle = k; g.fillRect(x - r, y - r, 2 * r, 2 * r); } }); rough.colorSpace = THREE.NoColorSpace;
-  add(new THREE.BoxGeometry(12, 0.16, 10.5), new THREE.MeshStandardMaterial({map: steel, roughnessMap: rough, roughness: 0.95, metalness: 0.8}), 0, -0.08, 0.05, scene, false);
+  add(new THREE.BoxGeometry(12, 0.16, 16.2), new THREE.MeshStandardMaterial({map: steel, roughnessMap: rough, roughness: 0.95, metalness: 0.8}), 0, -0.08, 2.9, scene, false);
   add(new THREE.CylinderGeometry(0.12, 0.12, 12, 16), mat(0x9a9d9f, 0.35, 0.9), 0, -0.1, EDGE).rotation.z = Math.PI / 2;
   // 報紙
   const news = canvasTex(512, 512, g => { g.fillStyle = '#cfc6b2'; g.fillRect(0, 0, 512, 512); g.fillStyle = '#9d2a20'; g.fillRect(20, 18, 300, 46); g.fillStyle = '#3a3733'; g.font = '900 40px ' + FONT; g.fillText('市場日報 小吃版', 24, 112); g.font = '11px ' + FONT; for (let c = 0; c < 5; c++) for (let y = 136; y < 500; y += 14) g.fillText('肉圓油鍋米漿甜辣醬市場早晨', 20 + c * 98, y, 88); g.fillStyle = '#8b857a'; g.fillRect(216, 250, 180, 130); for (let i = 0; i < 12; i++) { const x = rnd(512), y = rnd(512), r = rnd(20, 70), k = g.createRadialGradient(x, y, 0, x, y, r); k.addColorStop(0, 'rgba(140,96,40,.4)'); k.addColorStop(1, 'rgba(140,96,40,0)'); g.fillStyle = k; g.fillRect(x - r, y - r, 2 * r, 2 * r); } });
@@ -443,11 +443,14 @@ const OR = 14, OS = 56, oil = (() => {
 })();
 // 生肉圓的不鏽鋼盤
 add(lathe([[0, 0.02], [0.96, 0.02], [1.18, 0.13], [1.23, 0.14], [1.18, 0.165], [0.95, 0.06], [0, 0.06]], 64), Object.assign(steelM.clone(), {side: THREE.DoubleSide, roughness: 0.34}), PLATE.x, 0, PLATE.z);
-const bowlGeo = (() => { const a = [[0, 0.02], [0.42, 0.02], [0.44, 0], [0.48, 0], [0.5, 0.06]], o = []; for (let i = 0; i <= 12; i++) { const r = 0.5 + (BOWL_R - 0.5) * i / 12; a.push([r + 0.035, bowlY(r) - 0.035 + 0.02 * i / 12]); } a.push([1.03, BOWL_H], [1.02, BOWL_H + 0.03], [BOWL_R, bowlY(BOWL_R)]); for (let i = 14; i >= 0; i--) o.push([BOWL_R * i / 15, bowlY(BOWL_R * i / 15)]); return lathe(a.concat(o), 64); })();
+const mkBowlGeo = d => { setBowl(d); const a = [[0, 0.02], [0.42 + d, 0.02], [0.44 + d, 0], [0.48 + d, 0], [0.5 + d, 0.06]], o = []; for (let i = 0; i <= 12; i++) { const r = 0.5 + d + 0.45 * i / 12; a.push([r + 0.035, bowlY(r) - 0.035 + 0.02 * i / 12]); } a.push([1.03 + d, BOWL_H], [1.02 + d, BOWL_H + 0.03], [BOWL_R, bowlY(BOWL_R)]); for (let i = 18; i >= 0; i--) o.push([BOWL_R * i / 19, bowlY(BOWL_R * i / 19)]); return lathe(a.concat(o), 64); };
+const bowlGeos = [mkBowlGeo(0.4), mkBowlGeo(0)].reverse(); // [小碗, 大碗]
 // 疊在旁邊的美耐皿碗，最上面那個可以拿
-const bowls = [[0xd8380a, 0.9, -3.5, '橘色碗'], [0x3f8f12, 2.62, -2.3, '綠色碗']].map(([c, x, z, name]) => {
-  const m = new THREE.MeshPhysicalMaterial({color: c, roughness: 0.34, clearcoat: 0.5, clearcoatRoughness: 0.25, side: THREE.DoubleSide}), N = 5, d = 0.15; for (let i = 0; i < N; i++) { const b = add(bowlGeo, m, x + rnd(-0.02, 0.02), i * d, z + rnd(-0.02, 0.02)); b.rotation.set(rnd(-0.02, 0.02), rnd(6), rnd(-0.02, 0.02)); }
-  return {name, x, y: N * d, z, hx: x, hy: N * d, hz: z, mesh: add(bowlGeo, m, x, N * d, z)}; });
+// 小碗裝一顆；點兩三顆時換成大碗
+const bowls = [[0xd8380a, '橘色碗', [0.9, -3.5], [1.2, -3.75]], [0x3f8f12, '綠色碗', [2.62, -2.3], [3.65, -1.6]]].map(([c, name, s0, s1]) => {
+  const m = new THREE.MeshPhysicalMaterial({color: c, roughness: 0.34, clearcoat: 0.5, clearcoatRoughness: 0.25, side: THREE.DoubleSide}), N = 5, d = 0.15;
+  const stacks = [s0, s1].map(([x, z], k) => { const st = new THREE.Group(); scene.add(st); st.visible = !k; for (let i = 0; i < N; i++) add(bowlGeos[k], m, x + rnd(-0.015, 0.015), i * d, z + rnd(-0.015, 0.015), st).rotation.y = rnd(6); return st; });
+  return {name, at: [s0, s1], stacks, x: s0[0], y: N * d, z: s0[1], hx: s0[0], hy: N * d, hz: s0[1], buns: [], mesh: add(bowlGeos[0], m, s0[0], N * d, s0[1])}; });
 // 醬料鍋
 const SAUCE_POT = {white: [-2.2, -2.62, 0xcbbd9f, 0.62], orange: [-0.8, -3.1, 0xb5400c, 0.5]};
 for (const [x, z, c, r] of Object.values(SAUCE_POT)) { add(lathe([[0, 0], [r, 0], [r + 0.05, 0.06], [r + 0.06, 0.82], [r + 0.13, 0.85], [r + 0.12, 0.88], [r + 0.03, 0.86], [r + 0.01, 0.08], [0, 0.05]], 48), Object.assign(steelM.clone(), {side: THREE.DoubleSide, roughness: 0.3}), x, 0, z); const s = add(new THREE.CircleGeometry(r + 0.03, 40), mat(c, 0.22), x, 0.66, z, scene, false); s.rotation.x = -Math.PI / 2; if (c === 0xb5400c) for (let i = 0; i < 46; i++) { const a = rnd(TAU), q = Math.sqrt(rnd(1)) * r * 0.95; add(new THREE.SphereGeometry(rnd(0.015, 0.035), 6, 5), mat(pick([0x8a1c06, 0xd8741c, 0xe0a040]), 0.3), x + Math.cos(a) * q, 0.665, z + Math.sin(a) * q, scene, false); } }
@@ -488,7 +491,7 @@ function bunMaterial() {
   return m;
 }
 const sauceMat = new THREE.MeshStandardMaterial({vertexColors: true, transparent: true, roughness: 0.16, metalness: 0, envMapIntensity: 1.2, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6});
-const sauce = new Sauce(sauceMat); scene.add(sauce.mesh);
+const sauces = [0, 0.4].map(d => { setBowl(d); const s = new Sauce(sauceMat); scene.add(s.mesh); return s; }); setBowl(0); let sauce = sauces[0];
 
 // ---- tools. Each group's origin is its working point; rest = where it lies on the counter
 const tools = {}, TOOL_NAMES = {tongs: '夾子', ladle: '漏勺', scissors: '剪刀', white: '白醬', orange: '橘醬'};
@@ -541,6 +544,7 @@ const FOLK = {
   critic: {name: '食評家 白老師', tag: '美食評論家', wait: 110, strict: 1.6, skin: 0xf3cba6, shirt: 0x3c2f4d, hair: 0xb9b4ad}
 };
 let guest = null; const GZ = -6.95, HOLD = {x: -0.3, y: 2.5, z: -3.75};
+const SLOTS = [[], [[0, 0]], [[-0.53, 0], [0.53, 0]], [[-0.56, -0.34], [0.56, -0.34], [0, 0.63]]], RACKS = [-0.66, 0, 0.66].map(a => [Math.sin(a) * 1.93, Math.cos(a) * 1.93]); // 碗裡、網架上擺放的位置
 // 人物模型：Dhara / Anil by Vaibhav207 (Sketchfab, CC-BY-4.0)，由 bake_people.py 轉成精簡格式
 const b64 = (s, T) => { const q = atob(s), u = new Uint8Array(q.length); for (let i = 0; i < q.length; i++) u[i] = q.charCodeAt(i); return new T(u.buffer); };
 const loadTex = (src, srgb) => { const t = new THREE.Texture(), im = new Image(); t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; if (srgb) t.colorSpace = THREE.SRGBColorSpace; im.onload = () => { t.image = im; t.needsUpdate = true; }; im.src = src; return t; };
@@ -567,7 +571,7 @@ function person(key) {
   return cacheP[key] = {g, arms, mats, front, sc: d.scale, y: g.position.y};
 }
 function makeGuest(type) {
-  if (guest) scene.remove(guest.g); const f = FOLK[type], [key, tint] = LOOK[type], q = person(key); q.mats[1].color.setRGB(...tint); q.arms.forEach(a => { a.H.set(a.s > 0 ? 2.4 : -1.8, 0.3, -5.2); a.gk = 0; }); scene.add(q.g);
+  if (guest) scene.remove(guest.g); const f = FOLK[type], [key, tint] = LOOK[type], q = person(key); q.mats[1].color.setRGB(...tint); q.arms.forEach(a => { a.H.set(a.s > 0 ? S.big ? 3.15 : 2.5 : -1.8, 0.3, -5.3); a.gk = a.fk = 0; }); scene.add(q.g);
   guest = {type, f, g: q.g, arms: q.arms, sc: q.sc, y: q.y, front: q.front, mood: 'hope', act: 'look', at: 0};
 }
 const _S = V3(0, 0, 0), _E = V3(0, 0, 0), _D = V3(0, 0, 0), _P = V3(0, 0, 0), _t = V3(0, 0, 0);
@@ -577,7 +581,12 @@ const GRIP = {
   dhara: {o: [-1.266, 0.447, -0.416], r: [0.495, 0.304, 1.962], f: [[0.33, 0.469, 0.035], [0.38, 0.578, 0.053], [0.558, 0.518, 0.131], [0.967, 0.546, 0.202]], t: [-0.16, -0.174, -0.228, 0.17, 0.525]}
 };
 // 手臂不能進入的實心物：[x, z, 半徑, 高]
-const solids = () => [...Object.values(SAUCE_POT).map(([x, z, , r]) => [x, z, r + 0.13, 0.88]), ...bowls.map(b => [b.hx, b.hz, 1.04, (b.x === b.hx && b.z === b.hz && b.y === b.hy ? 1.38 : 1.23)])];
+const solids = () => [...Object.values(SAUCE_POT).map(([x, z, , r]) => [x, z, r + 0.13, 0.88]), ...bowls.map(b => [b.hx, b.hz, 1.04 + BD, (b.x === b.hx && b.z === b.hz && b.y === b.hy ? 1.38 : 1.23)])];
+// 握拳（由 src/clip.js 的 fitFist 求出，手指貼著掌心不插進去）；u：拇指豎起，t：拇指扣在食指外
+const FIST = {
+  anil: {f: [[1.058, 1.114, 1.063], [1.303, 1.256, 1.033], [1.128, 1.147, 0.941], [1.29, 1.34, 0.957]], u: [-0.769, 0.233, 0.214, -0.184, 0], t: [0.369, -0.304, -0.496, 0.193, 0]},
+  dhara: {f: [[0.843, 1.45, 0.678], [1.055, 1.602, 0.703], [0.983, 1.428, 0.664], [1.137, 1.546, 0.704]], u: [-0.762, 0.27, 0.135, -0.237, 0], t: [0.009, -0.058, -0.146, -0.062, 0]}
+};
 function setHand(a, q, H) { // 兩段骨頭 IK
   const s = a.s, gp = q.g.position, k1 = 1 / q.sc; _S.copy(a.Sh); _D.copy(H).sub(gp).multiplyScalar(k1).sub(_S); const L1 = a.L1, L2 = a.L2, d = clamp(_D.length(), Math.abs(L1 - L2) + 4, (L1 + L2) * 0.995); _D.normalize(); _P.set(s * 1.05, -1, -0.15 + a.pz); _P.addScaledVector(_D, -_P.dot(_D)).normalize();
   const m = (L1 * L1 - L2 * L2 + d * d) / (2 * d); _E.copy(_S).addScaledVector(_D, m).addScaledVector(_P, Math.sqrt(Math.max(0, L1 * L1 - m * m)));
@@ -588,6 +597,7 @@ function setHand(a, q, H) { // 兩段骨頭 IK
   const n = l.clone().normalize(), p = a.upInFore.clone().applyQuaternion(a.lo.quaternion), z = a.upInFore.clone().applyQuaternion(a.hand.quaternion); p.addScaledVector(n, -p.dot(n)).normalize(); z.addScaledVector(n, -z.dot(n)).normalize(); const ang = Math.atan2(n.dot(p.clone().cross(z)), p.dot(z)); a.lo.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(n, ang * 0.55));
 }
 function setFingers(a, G, gk, tap, t) {
+  if (a.fk > 0.001 && gk < 0.01) { gk = a.fk; const F = a.F; G = {f: F.f, t: F.u.map((v, k) => lerp(F.t[k], v, a.tu))}; }
   const i = a.s > 0; a.f.forEach((b, j) => { const tp = tap && i ? Math.max(0, Math.sin(t * 11 - j * 0.9)) * 0.4 : 0; [0.85, 1, 0.7].forEach((m, k) => b[k].quaternion.setFromAxisAngle(a.ax, lerp(a.c * m - (k ? 0 : tp), G.f[j][k], gk))); });
   const T = G.t, m = -a.s; a.th[0].quaternion.setFromAxisAngle(a.thAx, -a.s * 0.45 * a.tu * (1 - gk)); if (gk > 0) { qA.setFromEuler(new THREE.Euler(T[0] * gk, m * T[1] * gk, m * T[2] * gk)); a.th[0].quaternion.multiply(qA); }
   a.th[1].quaternion.setFromAxisAngle(a.thB, T[3] * gk); a.th[2].quaternion.setFromAxisAngle(a.thB, T[4] * gk);
@@ -608,7 +618,7 @@ function contact(a, q, B, out) {
 function animGuest(dt) {
   const q = guest, t = uT.value, key = LOOK[q.type][0]; q.at -= dt; const p = S.mode === 'play' ? S.patience : 1;
   if (S.mode !== 'done' && q.at <= 0) { q.act = pick(p < 0.35 ? ['tap', 'watch', 'shrug', 'tap'] : p < 0.65 ? ['watch', 'look', 'tap', 'shrug'] : ['look', 'lean', 'look', 'watch']); q.at = rnd(2.5, 4.5); q.mood = 'wait'; }
-  let sway = Math.sin(t * 0.8) * 0.05, lean = 0, H = [[-1.8, 0.1, -5.32], [2.5, 0.1, -5.3]], R = [[0.12, 0.02, 0], [0.12, 0.05, 0]], curl = [0.16, 0.16], tap = 0, up = 0, gk = [0, 0];
+  let sway = Math.sin(t * 0.8) * 0.05, lean = 0, H = [[-1.8, 0.1, -5.32], [S.big ? 3.15 : 2.5, 0.1, -5.3]], R = [[0.12, 0.02, 0], [0.12, 0.05, 0]], curl = [0.16, 0.16], tap = 0, up = 0, fist = 0, gk = [0, 0];
   const act = S.mode === 'done' ? '' : q.mood === 'shock' ? 'shock' : q.act;
   if (act === 'lean') { lean = 0.1; sway += 0.1; } if (act === 'tap') tap = 1;
   if (act === 'watch') { H[1] = [0.75, 2.62, -4.05]; R[1] = [0.35, -1.35, 0]; curl = [0.16, 0.5]; }
@@ -617,10 +627,10 @@ function animGuest(dt) {
   const G = GRIP[key]; if (act !== q.pa) { q.ta = 0; q.pa = act; } q.ta += dt;
   if (S.mode === 'done' || S.mode === 'result') {
     const B = S.bowl, mood = S.res.mood, t1 = S.mt || 0, inn = smooth(1.3, 1.75, t1), close = smooth(1.6, 1.95, t1); // 先張開手在碗邊等，再橫向扣上去
-    const g = m => [B ? HOLD.x - m * (G.o[0] - 0.85 * (1 - inn)) * -1 : 0, HOLD.y + G.o[1], HOLD.z + G.o[2]], gr = m => [G.r[0], m * G.r[1], m * G.r[2]];
+    const g = m => [B ? HOLD.x - m * (G.o[0] - BD * 1.17 - 0.85 * (1 - inn)) * -1 : 0, HOLD.y + G.o[1] - BD * 0.1, HOLD.z + G.o[2]], gr = m => [G.r[0], m * G.r[1], m * G.r[2]];
     H[0] = g(1); R[0] = gr(1); gk[0] = lerp(0.35, 1, close); if (S.mode === 'result') gk[0] = 1;
-    if (mood === 'wait') { H[1] = g(-1); R[1] = gr(-1); gk[1] = gk[0]; } else { H[1] = [2.0, 2.5, -4.35]; R[1] = [0, -0.25, -Math.PI / 2]; curl[1] = 0.5; }
-    if (S.reveal > 0 && mood !== 'wait') { if (q.mood === 'happy') { H[1] = [1.75, 3.0 + Math.sin(t * 6) * 0.08, -4.0]; curl[1] = 1.75; up = 1; } else { H[1] = [1.75 + (mood === 'angry' ? Math.sin(t * 14) * 0.12 : 0), 3.0, -4.0]; R[1] = mood === 'angry' ? [0, -0.25, -Math.PI / 2] : [-1.4, 0, Math.sin(t * 9) * 0.25]; curl[1] = mood === 'angry' ? 1.8 : 0; } }
+    const two = mood === 'wait' || S.big; if (two) { H[1] = g(-1); R[1] = gr(-1); gk[1] = gk[0]; } else { H[1] = [2.0, 2.5, -4.35]; R[1] = [0, -0.25, -Math.PI / 2]; curl[1] = 0.5; }
+    if (S.reveal > 0 && !two) { if (q.mood === 'happy') { H[1] = [1.75, 3.0 + Math.sin(t * 6) * 0.08, -4.0]; fist = up = 1; } else { H[1] = [1.75 + (mood === 'angry' ? Math.sin(t * 14) * 0.12 : 0), 3.0, -4.0]; R[1] = mood === 'angry' ? [0, -0.25, -Math.PI / 2] : [-1.4, 0, Math.sin(t * 9) * 0.25]; curl[1] = 0; fist = mood === 'angry' ? 1 : 0; } }
   }
   const gp = q.g.position; gp.x = damp(gp.x, sway, 4, dt); gp.z = damp(gp.z, GZ + lean, 4, dt); gp.y = q.y + Math.sin(t * 1.7) * 0.012; q.g.updateMatrixWorld(true);
   const B = solids();
@@ -628,7 +638,7 @@ function animGuest(dt) {
     const hold = gk[i] > 0, f = hold ? 9 : 5; let fr = f; _v.set(...H[i]);
     { const h = Math.hypot(_v.x - a.H.x, _v.z - a.H.z), low = Math.min(_v.y, a.H.y) < 1.9; if (low && h > 0.12) { if (a.H.y < 2.35) { if (a.H.y < 2 && !hold) fr = 0; _v.x = lerp(a.H.x, _v.x, smooth(2, 2.35, a.H.y)); _v.z = lerp(a.H.z, _v.z, smooth(2, 2.35, a.H.y)); } _v.y = Math.max(_v.y, 2.5, a.H.y); } } // 先抬高、再平移、最後放下
     a.H.lerp(_v, 1 - Math.exp(-f * dt)); if (hold && S.mt > 1.75) { const k = smooth(1.75, 2, S.mt); a.H.lerp(_v.set(...H[i]), k); a.R.x = lerp(a.R.x, R[i][0], k); a.R.y = lerp(a.R.y, R[i][1], k); a.R.z = lerp(a.R.z, R[i][2], k); }
-    a.R.x = damp(a.R.x, R[i][0], fr, dt); a.R.y = damp(a.R.y, R[i][1], fr, dt); a.R.z = damp(a.R.z, R[i][2], fr, dt); a.c = damp(a.c, curl[i], fr ? 8 : 0, dt); a.tu = damp(a.tu || 0, up && i ? 1 : 0, 8, dt); a.gk = hold && S.mt > 1.95 ? 1 : damp(a.gk || 0, gk[i], 14, dt); a.pz = 0;
+    a.R.x = damp(a.R.x, R[i][0], fr, dt); a.R.y = damp(a.R.y, R[i][1], fr, dt); a.R.z = damp(a.R.z, R[i][2], fr, dt); a.c = damp(a.c, curl[i], fr ? 8 : 0, dt); a.tu = damp(a.tu || 0, up && i ? 1 : 0, 8, dt); a.F = FIST[key]; a.fk = damp(a.fk || 0, fist && i ? 1 : 0, 9, dt); a.gk = hold && S.mt > 1.95 ? 1 : damp(a.gk || 0, gk[i], 14, dt); a.pz = 0;
     setFingers(a, G, a.gk, tap, t); _t.copy(a.H); setHand(a, q, _t); for (let k = 0; k < 3; k++) { contact(a, q, B, _c3); if (_c3.lengthSq() < 1e-6) break; _t.add(_c3); setHand(a, q, _t); }
   });
 }
@@ -643,29 +653,34 @@ function hiss(freq, dur, vol) { if (!AC || muted) return; const s = AC.createBuf
 // =====================================================================================
 // 遊戲狀態
 // =====================================================================================
-const S = {mode: 'title', buns: [], tool: null, patience: 1, time: 0, log: [], served: 0}, ptr = {down: false, x: 0, y: 0, w: V3(0, 0, 0)};
-const TARGET = 0.085, RATE = 0.034;
+const S = {mode: 'title', buns: [], tool: null, patience: 1, time: 0, log: [], served: 0, order: 1, big: false}, ptr = {down: false, x: 0, y: 0, w: V3(0, 0, 0)};
+const target = () => 0.085 * [0, 1, 1.7, 2.3][S.order], RATE = 0.034, DRAIN = 5;
 const note = (k, text) => { S.n[k] = (S.n[k] || 0) + 1; if (!S.log.includes(text)) S.log.push(text); };
 let toastT = 0; const toast = s => { $('toast').textContent = s; $('toast').classList.add('on'); toastT = 1.9; };
 let sayT = 0; const say = (s, d = 3.2) => { $('say').textContent = s; $('say').classList.add('on'); sayT = d; beep(330, 260, 0.08, 0.05, 'triangle'); };
 
 function newBun(x, z) {
   const m = bunMaterial(), seed = rnd(6), b = new Soft(wholeShape(seed), seed, null, m); b.place(x, 0.27, z, rnd(TAU)); b.region = 'plate'; scene.add(b.mesh);
-  const bun = {bodies: [b], mat: m, cook: 0, oil: 0, where: 'plate', drops: 0, cuts: []}; b.bun = bun; S.buns.push(bun); return bun;
+  const bun = {bodies: [b], mat: m, cook: 0, oil: 0, drain: 0, slot: 0, where: 'plate', drops: 0, cuts: []}; b.bun = bun; S.buns.push(bun); return bun;
 }
 const killBun = b => { b.bodies.forEach(q => { scene.remove(q.mesh); q.geo.dispose(); }); b.mat.dispose(); S.buns = S.buns.filter(q => q !== b); };
 const fillPlate = () => [[-0.49, -0.3], [0.49, -0.3], [0, 0.55]].forEach(([x, z]) => newBun(PLATE.x + x, PLATE.z + z));
-function begin(type) {
-  [...S.buns].forEach(killBun); spills.splice(0).forEach(m => scene.remove(m)); sauce.clear(); parts.length = 0;
-  Object.assign(S, {mode: 'play', tool: null, patience: 1, time: 0, log: [], n: {}, bowl: null, pick: null, puff: 0, grip: 0, held: null, target: null, wait: false, slip: 0, yaw: 0, cut: 0, reveal: 0, nag: 0, cuts: 0, nextLine: 0.78, hint: ''});
-  bowls.forEach(b => { b.x = b.hx; b.y = b.hy; b.z = b.hz; b.bun = null; }); makeGuest(type); tools.ladle.g.visible = true; Object.values(tools).forEach(restTool); fillPlate();
-  $('who').textContent = guest.f.name; $('tag').textContent = guest.f.tag; document.body.dataset.mode = 'play'; setTool(null);
-  say({normal: '老闆，一份肉圓！', rush: '老闆，肉圓一份，我機車沒熄火！', critic: '聽說你們家肉圓不錯？讓我鑑定一下。'}[type]);
+const zh = n => ['', '一', '兩', '三'][n];
+function begin(type, order = 1) {
+  [...S.buns].forEach(killBun); spills.splice(0).forEach(m => scene.remove(m)); sauces.forEach(s => s.clear()); parts.length = 0;
+  Object.assign(S, {mode: 'play', tool: null, patience: 1, time: 0, log: [], n: {}, bowl: null, pick: null, puff: 0, grip: 0, held: null, target: null, wait: false, slip: 0, yaw: 0, cut: 0, reveal: 0, nag: 0, cuts: 0, nextLine: 0.78, hint: '', order, big: order > 1, tip: 0, tipTo: null, scoop: null, goNext: 0, drained: 0});
+  const k = S.big ? 1 : 0; setBowl(k ? 0.4 : 0); sauce = sauces[k]; Object.assign(WORK, k ? {x: 1.55, z: 3.95} : {x: 1.12, z: 3.5}); Object.assign(HOLD, k ? {x: 0, z: -3.4} : {x: -0.3, z: -3.75});
+  bowls.forEach(b => { [b.hx, b.hz] = b.at[k]; b.mesh.geometry = bowlGeos[k]; b.stacks.forEach((s, i) => { s.visible = i === k; }); b.x = b.hx; b.y = b.hy; b.z = b.hz; b.buns = []; }); makeGuest(type); Object.values(tools).forEach(restTool); fillPlate();
+  $('who').textContent = guest.f.name; $('tag').textContent = `肉圓 ${order} 顆`; document.body.dataset.mode = 'play'; setTool(null);
+  say(order === 1 ? {normal: '老闆，一份肉圓！', rush: '老闆，肉圓一份，我機車沒熄火！', critic: '聽說你們家肉圓不錯？讓我鑑定一下。'}[type] : {normal: `老闆，肉圓${zh(order)}顆，裝一碗！`, rush: `${zh(order)}顆！老闆，${zh(order)}顆一起炸比較快啦！`, critic: `${zh(order)}顆。我要看你每一顆是不是都一樣好。`}[type]);
 }
+const count = (...w) => S.buns.filter(b => w.includes(b.where)).length, full = () => S.bowl && S.bowl.buns.length >= S.order;
+// 分配空位：網架三格、碗裡依顆數
+function takeSlot(bun, w, x, z) { const P = w === 'rack' ? RACKS : SLOTS[S.order], o = w === 'rack' ? [0, 0] : [S.pick.x, S.pick.z]; let best = -1, bd = 99; P.forEach((q, i) => { if (S.buns.some(b => b !== bun && b.where === w && b.slot === i)) return; const d = Math.hypot(q[0] + o[0] - x, q[1] + o[1] - z); if (d < bd) { bd = d; best = i; } }); if (best < 0) return null; bun.slot = best; return {x: P[best][0] + o[0], z: P[best][1] + o[1], w}; }
 function setTool(k) {
   if (S.held) { toast('先把肉圓放好，再換工具'); return; }
   if (S.tool) restTool(tools[S.tool]); S.tool = k; S.grip = S.slip = 0; stream.visible = false;
-  if (k) { const t = tools[k], b = S.bowl || bowls[0]; t.p.copy(t.rest); if (k === 'scissors' && S.bowl) t.p.set(b.x, 1, b.z); else t.p.y += 0.8; t.g.rotation.set(0, 0, 0); beep(700, 900, 0.06, 0.06); ptr.w.set(t.p.x, 0, t.p.z); if ((k === 'white' || k === 'orange') && S.bowl) { ptr.w.set(b.x, 0, b.z); t.p.set(b.x, 1.5, b.z); } }
+  if (k) { const t = tools[k], b = S.bowl || bowls[0]; t.p.copy(t.rest); if (k === 'scissors' && S.bowl) { const c = (S.bowl.buns.find(q => !q.cuts.length) || S.bowl.buns[0] || {bodies: [{c: b}]}).bodies[0].c; t.p.set(c.x, 1, c.z); } else t.p.y += 0.8; t.g.rotation.set(0, 0, 0); beep(700, 900, 0.06, 0.06); ptr.w.set(t.p.x, 0, t.p.z); if ((k === 'white' || k === 'orange') && S.bowl) { ptr.w.set(b.x, 0, b.z); t.p.set(b.x, 1.5, b.z); } }
   document.querySelectorAll('#bar button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k)); $('acts').dataset.k = S.bowl && k === 'scissors' ? 'cut' : '';
 }
 
@@ -698,18 +713,19 @@ function padCol(b) {
 const slide = (b, cx, cz, r, k = 0.08) => { const dx = b.c.x - cx, dz = b.c.z - cz, d = Math.hypot(dx, dz) || 0.01; if (d < r) b.move(dx / d * (r - d) * k, 0, dz / d * (r - d) * k); };
 function collide(b, h) {
   const {x, o, n, region} = b, N = n * 3;
+  const seat = (P, ox, oz, hi) => { const q = P[b.bun.slot] || P[0], k = b.c.y > hi ? 0.13 : 0.03; b.move((ox + q[0] - b.c.x) * k, 0, (oz + q[1] - b.c.z) * k); };
   if (region === 'pot') {
     const cr = Math.hypot(b.c.x, b.c.z); if (b.c.y > 0.85 && cr > 0.86) b.move(-b.c.x / cr * (cr - 0.86) * 0.14, 0, -b.c.z / cr * (cr - 0.86) * 0.14); // 落下時往中間靠，不卡網架
     for (let j = 0; j < N; j += 3) { const dx = x[j] - POT.x, dz = x[j + 2] - POT.z, r = Math.hypot(dx, dz), lim = POT.r - 0.045; if (r > lim) { const k = (lim - r) / r * (x[j + 1] > 0.95 && x[j + 1] < 1.15 ? 1 : 0.35); x[j] += dx * k; x[j + 2] += dz * k; } if (x[j + 1] < POT.floor) x[j + 1] = POT.floor; }
     for (const q of S.buns) { const a = q.bodies[0]; if (a !== b && q.where === 'pot') pressApart(b, a, 1.04); }
-    if (S.tool === 'ladle' && tools.ladle.p.y < 1.2) { if (S.scoop && S.scoop.bodies[0] === b) dishCol(b, false); else slide(b, tools.ladle.p.x, tools.ladle.p.z, 1.15, 0.05); }
-  } else if (region === 'bowl') bowlCol(b, S.bowl);
-  else if (region === 'ladle') { dishCol(b, !(S.tip > 0)); if (S.tip > 0 && S.pick) bowlCol(b, S.pick); }
-  else if (region === 'tongs') { for (let j = 0; j < N; j += 3) { const r = Math.hypot(x[j], x[j + 2]), y = r > 1.45 && r < 2.45 ? (x[j + 1] > 0.8 ? RACK_Y + 0.005 : 0) : plateY(Math.hypot(x[j] - PLATE.x, x[j + 2] - PLATE.z)); if (x[j + 1] < y) x[j + 1] = y; } for (const q of S.buns) if (q.bodies[0] !== b && q.where === (S.src || 'plate')) pressApart(b, q.bodies[0], 0); }
+    if (S.tool === 'ladle' && tools.ladle.p.y < 1.2) { if (S.scoop && S.scoop.bodies[0] === b) dishCol(b, false); else { const L = tools.ladle.p; slide(b, L.x, L.z, 1.25, 0.1); for (let j = 0; j < N; j += 3) { const dx = x[j] - L.x, dz = x[j + 2] - L.z, r = Math.hypot(dx, dz) + 1e-6; if (r < 0.74 && x[j + 1] > L.y - 0.12 && x[j + 1] < L.y + 0.4) { const k = (0.74 - r) / r * 0.5; x[j] += dx * k; x[j + 2] += dz * k; } } } } for (const q of S.buns) if (q.where === 'ladle') pressApart(b, q.bodies[0], 1);
+  } else if (region === 'bowl') { if (S.tool === 'tongs' && S.held && S.order > 1) slide(b, tools.tongs.p.x, tools.tongs.p.z, 1.3, 0.1); else seat(SLOTS[S.order], S.bowl.x, S.bowl.z, S.bowl.y + 0.45); bowlCol(b, S.bowl); for (const q of S.buns) { const a = q.bodies[0]; if (a !== b && q.where === 'bowl') pressApart(b, a, 1); } }
+  else if (region === 'ladle') { for (const q of S.buns) if (q.where === 'pot' || q.where === 'rack') pressApart(b, q.bodies[0], 0); dishCol(b, !(S.tip > 0)); if (S.tip > 0 && S.tipTo) { if (S.tipTo.w === 'bowl') bowlCol(b, S.pick); else for (let j = 0; j < N; j += 3) if (x[j + 1] < RACK_Y + 0.005) x[j + 1] = RACK_Y + 0.005; } }
+  else if (region === 'tongs') { for (let j = 0; j < N; j += 3) { const r = Math.hypot(x[j], x[j + 2]), y = r > 1.45 && r < 2.45 ? (x[j + 1] > 0.8 ? RACK_Y + 0.005 : 0) : plateY(Math.hypot(x[j] - PLATE.x, x[j + 2] - PLATE.z)); if (x[j + 1] < y) x[j + 1] = y; } for (const q of S.buns) if (q.bodies[0] !== b && (q.where === (S.src || 'plate') || q.where === 'bowl')) pressApart(b, q.bodies[0], 0); }
   else {
-    if (region === 'rack') { const r = Math.hypot(b.c.x, b.c.z) || 1, k = (1.93 - r) / r * 0.06; b.move(b.c.x * k, 0, b.c.z * k); if (S.tool !== 'ladle') slide(b, 0.1, -1.9, 1.35); if (S.tool !== 'scissors') { slide(b, 1.9, -0.2, 1.15); slide(b, 1.9, 0.6, 0.95); } if (S.tool !== 'tongs') for (const z of [-0.7, 0.2, 1.1]) slide(b, -1.92, z, 0.95); }
+    if (region === 'rack') { const T = (tools[S.tool] || tools.tongs).p, near = (S.tool === 'tongs' || S.tool === 'ladle') && (S.target || S.held) && (S.target || S.held).bodies[0] !== b && T.y < 2 && b.c.y < 1.8; if (near) { const dx = b.c.x - T.x, dz = b.c.z - T.z, ds = Math.hypot(dx, dz) || 0.01, mv = ds < 1.5 ? (1.5 - ds) * 0.14 : 0, r = Math.hypot(b.c.x, b.c.z), s = Math.sign(dx * b.c.z - dz * b.c.x) || 1; b.move(b.c.z / r * s * mv, 0, -b.c.x / r * s * mv); } else seat(RACKS, 0, 0, RACK_Y + 0.4); if (S.tool !== 'ladle') slide(b, 0.1, -1.9, 1.35); if (S.tool !== 'scissors') { slide(b, 1.9, -0.2, 1.15); slide(b, 1.9, 0.6, 0.95); } if (S.tool !== 'tongs') for (const z of [-0.7, 0.2, 1.1]) slide(b, -1.92, z, 0.95); }
     if (region === 'plate' && !(S.target || S.held && tools.tongs.p.y < 1.1)) { const dx = b.c.x - PLATE.x, dz = b.c.z - PLATE.z, r = Math.hypot(dx, dz); if (r > 0.57) { const k = (0.57 - r) / r * 0.15; b.move(dx * k, 0, dz * k); } }
-    if (region === 'counter') { slide(b, 0, 0, 3.12); slide(b, PLATE.x, PLATE.z, 1.83); if (S.pick) slide(b, S.pick.x, S.pick.z, 1.62); }
+    if (region === 'counter') { slide(b, 0, 0, 3.12); slide(b, PLATE.x, PLATE.z, 1.83); if (S.pick) slide(b, S.pick.x, S.pick.z, 1.62 + BD); }
     for (let j = 0; j < N; j += 3) { const y = region === 'floor' ? -4 : region === 'rack' ? RACK_Y + 0.005 : region === 'plate' ? plateY(Math.hypot(x[j] - PLATE.x, x[j + 2] - PLATE.z)) : 0.005; if (x[j + 1] < y) { x[j + 1] = y; x[j] += (o[j] - x[j]) * 0.6; x[j + 2] += (o[j + 2] - x[j + 2]) * 0.6; } }
     if (region !== 'floor') for (const q of S.buns) { const a = q.bodies[0]; if (a !== b && q.where === region) pressApart(b, a, 0.96); }
   }
@@ -722,10 +738,10 @@ function release(slipped) {
   const bun = S.held; if (!bun) return; const b = bun.bodies[0], {x, z} = b.c, by = S.tool; S.held = S.target = null; S.grip = 0; S.slip = 0; S.wait = ptr.down;
   const bowl = bowlAt(x, z, 0.15);
   if (overPot(x, z, 0.12)) { setRegion(bun, 'pot'); bun.splash = true; if (slipped) { note(by === 'tongs' ? 'grab' : 'scoop', by === 'tongs' ? '夾子沒夾穩' : '撈起時肉圓滑回油鍋'); toast('滑掉了！'); } }
-  else if (bowl && (!S.bowl || !S.bowl.bun)) { S.bowl = bowl; bowl.bun = bun; setRegion(bun, 'bowl'); bun.land = true; if (!S.n.bowlMsg) { S.n.bowlMsg = 1; toast('裝進' + bowl.name + '！'); } }
-  else if (overPot(x, z, POT.r - RACK)) { setRegion(bun, 'rack'); if (slipped) note(by === 'tongs' ? 'grab' : 'scoop', '肉圓滑到網架上'); toast('放在網架上瀝油，用夾子夾'); }
+  else if (bowl && bowl.buns.length < S.order) { S.bowl = bowl; takeSlot(bun, 'bowl', x, z); bowl.buns.push(bun); if (bun.drain < 0.5) note('oily', '油沒瀝乾就裝碗'); setRegion(bun, 'bowl'); bun.land = true; toast(S.order > 1 ? `裝碗 ${bowl.buns.length}／${S.order}` : '裝進' + bowl.name + '！'); }
+  else if (overPot(x, z, POT.r - RACK)) { takeSlot(bun, 'rack', x, z); setRegion(bun, 'rack'); if (slipped) note(by === 'tongs' ? 'grab' : 'scoop', '肉圓滑到網架上'); toast(bun.cook > 0.3 ? '放上網架瀝油' : '放在網架上了，用夾子夾'); }
   else if (Math.hypot(x - PLATE.x, z - PLATE.z) < 0.85) { setRegion(bun, 'plate'); if (slipped) { note('grab', '夾子沒夾穩'); toast('沒夾穩，掉回盤子'); } }
-  else if (Math.abs(x) > 2.95 || z > 5.2) { setRegion(bun, 'floor'); note('floor', '肉圓掉到地上'); toast('掉到地上了！'); say('老闆，這份是地板限定套餐嗎？'); guest.mood = 'shock'; guest.at = 2.5; }
+  else if (Math.abs(x) > 2.95 || z > 9) { setRegion(bun, 'floor'); note('floor', '肉圓掉到地上'); toast('掉到地上了！'); say('老闆，這份是地板限定套餐嗎？'); guest.mood = 'shock'; guest.at = 2.5; }
   else { setRegion(bun, 'counter'); bun.drops++; note(by === 'tongs' ? 'grab' : 'scoop', '肉圓掉在工作檯上'); toast('掉在檯面上了！用夾子撿起來'); say('老闆，這份是地板限定套餐嗎？'); guest.mood = 'shock'; guest.at = 2.5; bun.land = true; }
   hiss(500, 0.08, 0.1);
 }
@@ -733,19 +749,19 @@ function release(slipped) {
 // ---- pointer → world
 const ray = new THREE.Raycaster(), nd = new THREE.Vector2(), pl = new THREE.Plane(V3(0, 1, 0), 0);
 function aim() { nd.set(ptr.x / innerWidth * 2 - 1, 1 - ptr.y / innerHeight * 2); ray.setFromCamera(nd, cam); pl.constant = -(S.tool === 'scissors' || S.tool === 'white' || S.tool === 'orange' ? 0.35 : 0.45); const v = ray.ray.intersectPlane(pl, _v); if (v) ptr.w.set(clamp(v.x, -3.2, 3.2), 0, clamp(v.z, -1.75, 5.4)); }
-const px2 = c => { _v.set(c.x, c.y, c.z).project(cam); return Math.hypot((_v.x + 1) / 2 * innerWidth - ptr.x, (1 - _v.y) / 2 * innerHeight - ptr.y); };
+const zoom = () => 12.4 / Math.max(5, cur.p.distanceTo(cur.t)), px2 = c => { _v.set(c.x, c.y, c.z).project(cam); return Math.hypot((_v.x + 1) / 2 * innerWidth - ptr.x, (1 - _v.y) / 2 * innerHeight - ptr.y); };
 const cv = $('c');
 cv.addEventListener('pointerdown', e => {
   if (S.mode !== 'play' || ptr.down) return; e.preventDefault(); audioOn(); try { cv.setPointerCapture(e.pointerId); } catch (_) { }
-  ptr.id = e.pointerId; ptr.x = e.clientX; ptr.y = e.clientY; ptr.sx = e.clientX; ptr.sy = e.clientY; ptr.t = performance.now();
-  if (!(S.bowl && S.bowl.bun)) for (const b of bowls) { if (b === S.pick) continue; const v = V3(b.hx, b.hy + 0.3, b.hz).project(cam); if (Math.hypot((v.x + 1) / 2 * innerWidth - ptr.x, (1 - v.y) / 2 * innerHeight - ptr.y) < 44) { S.pick = b; toast('拿了' + b.name); beep(900, 500, 0.07, 0.1); return; } }
+  ptr.id = e.pointerId; ptr.x = e.clientX; ptr.y = e.clientY; ptr.sx = e.clientX; ptr.sy = e.clientY; ptr.t = performance.now(); ptr.lx = ptr.x; ptr.ly = ptr.y; ptr.v = 0;
+  if (!(S.bowl && S.bowl.buns.length) && !S.held) for (const b of bowls) { if (b === S.pick) continue; const v = V3(b.hx, b.hy + 0.3, b.hz).project(cam); if (Math.hypot((v.x + 1) / 2 * innerWidth - ptr.x, (1 - v.y) / 2 * innerHeight - ptr.y) < (S.big ? 74 : 56)) { S.pick = b; toast('拿了' + b.name); beep(900, 500, 0.07, 0.1); return; } }
   let best = null, bd = 46; for (const t of Object.values(tools)) { if (t.k === S.tool) continue; const off = t.k === 'tongs' ? [0, 0.1, 1] : t.k === 'ladle' ? [0, 0.2, 0] : t.k === 'scissors' ? [0, 0, 0.7] : [-0.3, 0, 0], p = t.rest.clone().add(V3(...off)).project(cam), d = Math.hypot((p.x + 1) / 2 * innerWidth - ptr.x, (1 - p.y) / 2 * innerHeight - ptr.y); if (d < bd) { bd = d; best = t.k; } }
-  if (S.tool === 'tongs' && S.buns.some(q => q.where !== 'pot' && q.where !== 'bowl' && px2(q.bodies[0].c) < 48)) best = null;
+  if (S.tool === 'tongs' && S.buns.some(q => q.where !== 'pot' && q.where !== 'bowl' && px2(q.bodies[0].c) < 48 * zoom())) best = null;
   if (best && !S.held && !(S.bowl && (S.tool === 'white' || S.tool === 'orange' || S.tool === 'scissors') && bowlAt(ptr.w.x, ptr.w.z))) setTool(best);
   if (!S.tool) toast('先點一個工具拿起來'); ptr.down = true; aim();
 });
 cv.addEventListener('pointermove', e => { if (ptr.down && e.pointerId === ptr.id) { ptr.x = e.clientX; ptr.y = e.clientY; aim(); } });
-const up = e => { if (!ptr.down || e.pointerId !== ptr.id) return; ptr.down = false; S.wait = false; if (S.mode !== 'play') return; if (S.tool === 'ladle' && S.held && !S.pick && Math.hypot(ptr.w.x - WORK.x, ptr.w.z - WORK.z) < 1) toast('先點一疊碗，拿一個過來'); const tap = performance.now() - ptr.t < 260 && Math.hypot(e.clientX - ptr.sx, e.clientY - ptr.sy) < 12; if (S.tool === 'tongs' && S.held) release(false); else if (S.tool === 'ladle' && S.held) { const b = bowlAt(ptr.w.x, ptr.w.z, 0.1); if (b && S.bowl && S.bowl.bun) toast('一碗一顆就好！'); else if (b) { S.tip = 0.55; S.held.bodies[0].quiet = 0; } } else if (S.tool === 'scissors' && tap) S.wantCut = 0.16; };
+const up = e => { if (!ptr.down || e.pointerId !== ptr.id) return; ptr.down = false; S.wait = false; if (S.mode !== 'play') return; const tap = performance.now() - ptr.t < 260 && Math.hypot(e.clientX - ptr.sx, e.clientY - ptr.sy) < 12; if (S.tool === 'tongs' && S.held) { if (full() && bowlAt(tools.tongs.p.x, tools.tongs.p.z)) toast('這碗夠了，放別的地方'); else release(false); } else if (S.tool === 'ladle' && S.held) { const b = bowlAt(ptr.w.x, ptr.w.z, 0.1), r = Math.hypot(ptr.w.x, ptr.w.z), to = b ? full() ? null : takeSlot(S.held, 'bowl', ptr.w.x, ptr.w.z) : r > 1.2 && r < 3.4 ? takeSlot(S.held, 'rack', ptr.w.x, ptr.w.z) : undefined; if (to) { S.tip = 0.55; S.tipTo = to; S.held.bodies[0].quiet = 0; } else if (to === null) toast(b ? '這碗已經夠了！' : '網架放滿了，先夾進碗裡'); } else if (S.tool === 'scissors' && tap) S.wantCut = 0.16; };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 for (const ev of ['touchstart', 'touchmove', 'gesturestart', 'dblclick', 'contextmenu']) document.addEventListener(ev, e => { if (!e.target.closest || !e.target.closest('button,.sheet')) e.preventDefault(); }, {passive: false});
 
@@ -754,22 +770,22 @@ function snip() { if (S.cut > 0 || S.mode !== 'play') return; S.cut = 0.3; S.cut
 function doCut() {
   const p = tools.scissors.p, dx = Math.sin(S.yaw), dz = Math.cos(S.yaw), B = S.bowl;
   if (!B || Math.hypot(p.x - B.x, p.z - B.z) > BOWL_R + 0.05) { note('miss', '剪刀剪到碗外面'); toast('剪到碗外面了！'); beep(160, 90, 0.2, 0.15, 'square'); return; }
-  const bun = B.bun; if (!bun) return; const b = bun.bodies[0], A = bun.cuts.length < 8 && b.slit(p.x, p.z, dx, dz);
+  let bun = null, A = null; for (const q of [...B.buns].sort((m, n) => Math.hypot(m.bodies[0].c.x - p.x, m.bodies[0].c.z - p.z) - Math.hypot(n.bodies[0].c.x - p.x, n.bodies[0].c.z - p.z))) { if (q.cuts.length < 8 && (A = q.bodies[0].slit(p.x, p.z, dx, dz))) { bun = q; break; } } if (!B.buns.length) return;
   if (!A) { toast('沒剪到肉圓，對準一點'); return; }
-  bun.mat.u.uCut.value[bun.cuts.length].set(...A); bun.cuts.push(0); sauce.live = 3; S.puff = 1; if (navigator.vibrate) try { navigator.vibrate(12); } catch (_) { }
+  bun.mat.u.uCut.value[bun.cuts.length].set(...A); bun.cuts.push(0); if (bun.cuts.length === 2) S.goNext = 0.5; sauce.live = 3; S.puff = 1; if (navigator.vibrate) try { navigator.vibrate(12); } catch (_) { }
   for (let i = 0; i < 5; i++) part('drip', p.x + rnd(-0.1, 0.1), 0.5, p.z + rnd(-0.1, 0.1), 0.015, 0.5, 0xd9a860, rnd(-1, 1), 2, rnd(-1, 1));
 }
 function useTool(dt) {
-  const k = S.tool; ring.visible = aimBar.visible = false; stream.visible = false; if (!k) return; const t = tools[k], p = t.p, px = p.x, pz = p.z, w = ptr.w;
+  const k = S.tool; { const v = ptr.down ? Math.hypot(ptr.x - ptr.lx, ptr.y - ptr.ly) / innerWidth * 5.5 / Math.max(dt, 1e-3) : 0; ptr.v = damp(ptr.v || 0, v, 13, dt); ptr.lx = ptr.x; ptr.ly = ptr.y; } ring.visible = aimBar.visible = false; stream.visible = false; if (!k) return; const t = tools[k], p = t.p, px = p.x, pz = p.z, w = ptr.w;
   if (S.tip > 0 && !S.held) S.tip = 0;
   const fast = k === 'ladle' && overPot(p.x, p.z, 0.2) ? 8 : 13; if (ptr.down || k === 'scissors') { p.x = damp(p.x, w.x, fast, dt); p.z = damp(p.z, w.z, fast, dt); }
   let y = 1.5; const dx = p.x - px, dz = p.z - pz, sp = Math.hypot(dx, dz) / Math.max(dt, 1e-3);
   if (k === 'tongs') {
     if (S.held) {
-      const b = S.held.bodies[0]; y = S.held.where === 'tongs' && S.grip < 1 ? p.y : 1.75; S.slip = Math.max(0, S.slip + (sp > 13 ? (sp - 13) * 0.16 : -1.5) * dt + (S.firm < 0.85 && S.grip >= 1 ? 2.6 * dt : 0)); p.y = damp(p.y, y, 7, dt);
+      const b = S.held.bodies[0]; y = S.held.where === 'tongs' && S.grip < 1 ? p.y : 1.75; S.slip = Math.max(0, S.slip + (ptr.v > 13 ? (ptr.v - 13) * 0.16 : -1.5) * dt + (S.firm < 0.85 && S.grip >= 1 ? 2.6 * dt : 0)); p.y = damp(p.y, y, 7, dt);
       if (S.slip > 1) release(true);
     } else if (ptr.down && !S.wait) {
-      let c = null, cd = innerWidth * 0.125; for (const q of S.buns) { if (q.bodies.length > 1 || q.where === 'floor' || q.where === 'bowl') continue; const b = q.bodies[0], d = px2(b.c); if (d < cd) { cd = d; c = q; } }
+      let c = null, cd = innerWidth * 0.125 * zoom(); for (const q of S.buns) { if (q.bodies.length > 1 || q.where === 'floor' || q.where === 'bowl') continue; const b = q.bodies[0], d = px2(b.c); if (d < cd) { cd = d; c = q; } }
       if (c && c.where === 'pot') { if (!S.n.potMsg) { S.n.potMsg = 1; toast('油很燙！換漏勺來撈'); } c = null; }
       if (S.target && S.grip > 0 && c !== S.target) { loosen(); c = null; }
       if (c) {
@@ -782,10 +798,10 @@ function useTool(dt) {
     if (b && b.pins) { if (S.held) b.move(p.x - px, 0, p.z - pz, 0.98); for (const q of b.pins) { q.x = p.x + Math.sign(q.X) * Math.min(Math.abs(q.X), g - 0.072); q.y = p.y + q.Y; q.z = p.z + q.Z; } }
     t.g.arms.forEach(a => { a.position.x = a.s * g; a.rotation.z = a.s * g * 0.28; });
   } else if (k === 'ladle') {
-    const b = S.held && S.held.bodies[0], oy = p.y, E = Math.SQRT1_2, inside = Math.hypot(w.x, w.z) < 0.98; let tilt = 0, lim = 0; y = 1.5;
+    const b = S.held && S.held.bodies[0], oy = p.y, E = Math.SQRT1_2, inside = Math.hypot(w.x, w.z) < 0.98; let tilt = 0, lim = 0; y = 1.72;
     if (S.tip > 0) { // 倒進碗：漏勺傾斜往後抽，肉圓從盤緣滑下去
-      S.tip -= dt; const v = 3.4 * dt; p.x = px + E * v; p.z = pz + E * v; tilt = 0.4; const q = 1 - Math.exp(-9 * dt); b.move((S.pick.x - b.c.x) * q, 0, (S.pick.z - b.c.z) * q);
-      if (S.tip <= 0) release(false);
+      S.tip -= dt; const v = 3.4 * dt; p.x = px + E * v; p.z = pz + E * v; tilt = 0.4; const q = 1 - Math.exp(-9 * dt); b.move((S.tipTo.x - b.c.x) * q, 0, (S.tipTo.z - b.c.z) * q);
+      if (S.tip <= 0) { release(false); S.tipTo = null; }
     } else if (!S.held && ptr.down && !S.wait && inside) { // 從旁邊斜斜入鍋，再滑到肉圓下面
       let c = S.scoop && S.scoop.where === 'pot' ? S.scoop : null; if (!c) { let cd = 1.3; for (const q of S.buns) if (q.where === 'pot') { const d = Math.hypot(q.bodies[0].c.x - w.x, q.bodies[0].c.z - w.z); if (d < cd) { cd = d; c = q; } } S.sc = 0; }
       S.scoop = c;
@@ -797,16 +813,16 @@ function useTool(dt) {
       } else if (Math.hypot(p.x, p.z) < 0.8) y = 0.13;
     } else { S.scoop = null; if (S.held && inside && Math.hypot(p.x, p.z) < 0.82) y = 0.5; }
     p.y = damp(p.y, y, S.held ? 6 : 10, dt); const d = Math.hypot(p.x, p.z), L = lim || (p.x + p.z > 0.3 * d ? 0.56 : 0.76); if (p.y < 1.34 && d > L && d < 2.6) { p.x *= L / d; p.z *= L / d; }
-    if (b && S.held && !(S.tip > 0)) { const X = p.x - px, Z = p.z - pz; b.move(X, p.y - oy, Z, 0.94); const ox = b.c.x - p.x, oz = b.c.z - p.z, pull = 1 - Math.exp(-5 * dt); b.move(-ox * pull, 0, -oz * pull); S.slip = Math.max(0, S.slip + (sp > 9 && d > 0.9 ? (sp - 9) * 0.22 : -1.3) * dt); if (S.slip > 1 || Math.hypot(ox, oz) > 0.55) { const s = Math.max(sp, 1); b.move(-X / s / dt * 0.45, 0, -Z / s / dt * 0.45); release(true); } }
+    if (b && S.held && !(S.tip > 0)) { const X = p.x - px, Z = p.z - pz; b.move(X, p.y - oy, Z, 0.94); const ox = b.c.x - p.x, oz = b.c.z - p.z, pull = 1 - Math.exp(-5 * dt); b.move(-ox * pull, 0, -oz * pull); S.slip = Math.max(0, S.slip + (ptr.v > 9 && d > 0.9 ? (ptr.v - 9) * 0.22 : -1.3) * dt); if (S.slip > 1 || Math.hypot(ox, oz) > 0.55) { const s = Math.max(sp, 1); b.move(-X / s / dt * 0.45, 0, -Z / s / dt * 0.45); release(true); } }
     t.tilt = damp(t.tilt || 0, tilt, 12, dt); t.lag = damp(t.lag || 0, S.tip > 0 ? 0 : clamp(-dx / Math.max(dt, 1e-3) * 0.012, -0.2, 0.2), 10, dt); t.g.quaternion.setFromAxisAngle(SC, t.tilt).multiply(qA.setFromAxisAngle(ZV, t.lag));
   } else if (k === 'scissors') {
-    const B = S.bowl, on = B && Math.hypot(p.x - B.x, p.z - B.z) < 1.1; p.y = damp(p.y, S.cut > 0 ? 0.42 : on ? 0.72 : 0.5, 18, dt); if (S.wantCut > 0) { S.wantCut -= dt; if (S.wantCut <= 0) snip(); }
-    if (S.cut > 0) { S.cut -= dt; if (!S.cutDone && S.cut < 0.15) { S.cutDone = true; doCut(); } else if (!S.cutDone && B && B.bun) { const nx = Math.cos(S.yaw), nz = -Math.sin(S.yaw); for (const b of B.bun.bodies) { for (let j = 0; j < b.n * 3; j += 3) { const X = b.x[j] - p.x, Z = b.x[j + 2] - p.z; if (Math.abs(X * nx + Z * nz) < 0.09 && Math.abs(X * nz - Z * nx) < 0.5 && b.x[j + 1] > 0.3) b.v[j + 1] -= 34 * dt; } b.quiet = 0; } } }
+    const B = S.bowl, on = B && Math.hypot(p.x - B.x, p.z - B.z) < 1.1 + BD; p.y = damp(p.y, S.cut > 0 ? 0.42 : on ? 0.72 : 0.5, 18, dt); if (S.goNext > 0 && !ptr.down) { S.goNext -= dt; if (S.goNext <= 0) { const q = S.bowl && S.bowl.buns.find(v => !v.cuts.length); if (q) ptr.w.set(q.bodies[0].c.x, 0, q.bodies[0].c.z); } } if (S.wantCut > 0) { S.wantCut -= dt; if (S.wantCut <= 0) snip(); }
+    if (S.cut > 0) { S.cut -= dt; if (!S.cutDone && S.cut < 0.15) { S.cutDone = true; doCut(); } else if (!S.cutDone && B) { const nx = Math.cos(S.yaw), nz = -Math.sin(S.yaw); for (const { bodies: [b] } of B.buns) { for (let j = 0; j < b.n * 3; j += 3) { const X = b.x[j] - p.x, Z = b.x[j + 2] - p.z; if (Math.abs(X * nx + Z * nz) < 0.09 && Math.abs(X * nz - Z * nx) < 0.5 && b.x[j + 1] > 0.3) b.v[j + 1] -= 34 * dt; } b.quiet = 0; } } }
     t.g.rotation.y = damp(t.g.rotation.y, S.yaw, 14, dt); const op = S.cut > 0 ? Math.abs(S.cut - 0.15) / 0.15 * 0.4 : 0.4; t.g.blades.forEach(a => a.rotation.y = a.s * op); t.g.rotation.x = -0.5;
   } else {
     p.y = damp(p.y, 1.25, 12, dt); const B = bowlAt(p.x, p.z, 0.02), c = k === 'orange' ? 1 : 0, col = c ? 0xb5400c : 0xcbbd9f; t.g.b.rotation.z = damp(t.g.b.rotation.z, ptr.down && B ? -0.85 : 0, 9, dt);
     if (ptr.down && sp < 60 && p.y > 0.9 && p.y < 1.7) {
-      let sy = 0; if (B && B === S.bowl) { const s = sauce, i = clamp(Math.round((p.x - B.x + s.half) / s.cell), 0, s.N - 1), j = clamp(Math.round((p.z - B.z + s.half) / s.cell), 0, s.N - 1); sy = s.B[j * s.N + i] + s.T[j * s.N + i]; if (Math.hypot(p.x - B.x, p.z - B.z) < 0.9) s.pour(p.x - B.x, p.z - B.z, c, RATE * dt); }
+      let sy = 0; if (B && B === S.bowl) { const s = sauce, i = clamp(Math.round((p.x - B.x + s.half) / s.cell), 0, s.N - 1), j = clamp(Math.round((p.z - B.z + s.half) / s.cell), 0, s.N - 1); sy = s.B[j * s.N + i] + s.T[j * s.N + i]; if (Math.hypot(p.x - B.x, p.z - B.z) < BOWL_R - 0.05) s.pour(p.x - B.x, p.z - B.z, c, RATE * (S.big ? 1.6 : 1) * dt); }
       else if ((S.spT = (S.spT || 0) - dt) < 0) { S.spT = 0.12; spill(p.x, p.z, col); note('spill', '醬汁淋到碗外面'); }
       stream.visible = true; stream.material.color.set(col); const H = p.y - sy; stream.scale.set(1 + 0.15 * Math.sin(uT.value * 30), H, 1); stream.position.set(p.x, sy + H / 2, p.z); if (Math.random() < dt * 8) hiss(700, 0.05, 0.05);
     }
@@ -819,17 +835,18 @@ function loosen() { const c = S.target, b = c.bodies[0]; if (b.pins) { const par
 // 評分與結算
 // =====================================================================================
 function score() {
-  const b = S.bowl.bun, n = S.n, c = b.cook, st = guest.f.strict, N = b.cuts.length, near = (v, lo, hi, soft) => v < lo ? clamp(1 - (lo - v) / soft, 0, 1) : v > hi ? clamp(1 - (v - hi) / soft, 0, 1) : 1;
-  const grab = clamp(10 - 3 * (n.grab || 0) - 4 * (n.floor || 0), 0, 10), fry = 30 * near(c, 0.82, 1.18, 0.6 / st), scoop = clamp((S.n.fromPot ? 10 : 0) - 4 * (n.scoop || 0), 0, 10);
-  const cut = clamp(15 * (N === 0 ? 0 : N === 1 ? 0.75 : N <= 4 ? 1 : clamp(1 - (N - 4) / (4 / st), 0.1, 1)) - 4 * (n.miss || 0), 0, 15);
-  const w = sauce.white / TARGET, o = sauce.orange / TARGET, sv = clamp(10 * near(w, 0.6, 1.6, 1 / st) + 10 * near(o, 0.6, 1.6, 1 / st) - 2 * Math.min(3, n.spill ? 1 + n.spill / 10 : 0), 0, 20), time = 15 * clamp(S.patience / 0.45, 0, 1);
-  const L = S.log; if (c < 0.7) L.push('炸不夠熟'); else if (c > 1.7) L.push('炸到焦黑'); else if (c > 1.3) L.push('炸過頭'); if (!N) L.push('沒有剪開'); if (N > 5) L.push('剪得太碎'); if (w < 0.15) L.push('沒淋白醬'); else if (w < 0.6) L.push('白醬太少'); if (o < 0.15) L.push('沒淋橘醬'); else if (o < 0.6) L.push('橘醬太少'); if (w > 1.9 || o > 1.9) L.push('醬汁太多'); if (S.patience < 0.2) L.push('讓客人等太久');
-  const rows = [['夾取與下鍋', grab, 10], ['炸製程度', fry, 30], ['撈取完整度', scoop, 10], ['剪切品質', cut, 15], ['白醬與橘醬', sv, 20], ['等待時間', time, 15]].map(r => [r[0], Math.round(r[1]), r[2]]), total = rows.reduce((a, r) => a + r[1], 0);
-  const line = b.drops ? '老闆，這份是地板限定套餐嗎？' : c > 1.45 ? pick(['老闆，你是不是跟肉圓有仇？', '這個顏色是醬油還是碳？', '我點的是肉圓，不是木炭。']) : c < 0.7 ? pick(['老闆，裡面還沒睡醒吧？', '這顆有點太有嚼勁了。']) : N > 5 ? pick(['你是要讓我吃肉圓還是吃肉圓碎片？', '可以幫我找回原本的肉圓嗎？']) : w + o > 4.2 ? pick(['這碗是肉圓還是游泳池？', '醬汁不用錢是不是？']) : w + o < 0.5 ? '醬呢？老闆你的醬在放假嗎？' : !N ? '沒剪開，是想燙死我嗎？' : total >= 88 ? pick(['這才是台中肉圓！', '老闆，再來一份！', '這個可以列入文化資產了。']) : total < 55 ? '老闆，我先去隔壁吃碗麵冷靜一下。' : pick(['嗯……還可以啦。', '跟我阿嬤做的有點像。']);
-  return {rows, total, line, mood: total >= 80 ? 'happy' : c > 1.45 || b.drops ? 'shock' : total < 60 ? 'angry' : 'wait', title: total >= 90 ? '肉圓界傳奇' : total >= 75 ? '專業肉圓師傅' : total >= 60 ? '普通小吃店水準' : total >= 40 ? '老闆需要再練練' : '建議今天先休息'};
+  const Bs = S.bowl.buns, n = S.n, st = guest.f.strict, near = (v, lo, hi, soft) => v < lo ? clamp(1 - (lo - v) / soft, 0, 1) : v > hi ? clamp(1 - (v - hi) / soft, 0, 1) : 1, avg = f => Bs.reduce((s, b) => s + f(b), 0) / Bs.length;
+  const cooks = Bs.map(b => b.cook), hi = Math.max(...cooks), lo = Math.min(...cooks), drops = Bs.some(b => b.drops), Nm = Math.max(...Bs.map(b => b.cuts.length)), N0 = Bs.filter(b => !b.cuts.length).length, dr = avg(b => clamp(b.drain, 0, 1));
+  const grab = clamp(10 - 3 * (n.grab || 0) - 4 * (n.floor || 0), 0, 10), fry = 25 * avg(b => near(b.cook, 0.82, 1.18, 0.6 / st)), scoop = clamp((n.fromPot ? 10 : 0) - 4 * (n.scoop || 0), 0, 10), drain = 10 * clamp(dr / 0.9, 0, 1);
+  const cut = clamp(15 * avg(b => { const N = b.cuts.length; return N === 0 ? 0 : N === 1 ? 0.75 : N <= 4 ? 1 : clamp(1 - (N - 4) / (4 / st), 0.1, 1); }) - 4 * (n.miss || 0), 0, 15);
+  const w = sauce.white / target(), o = sauce.orange / target(), sv = clamp(10 * near(w, 0.6, 1.6, 1 / st) + 10 * near(o, 0.6, 1.6, 1 / st) - 2 * Math.min(3, n.spill ? 1 + n.spill / 10 : 0), 0, 20), time = 10 * clamp(S.patience / 0.4, 0, 1);
+  const L = S.log; if (lo < 0.7) L.push('炸不夠熟'); if (hi > 1.7) L.push('炸到焦黑'); else if (hi > 1.3) L.push('炸過頭'); if (N0) L.push(N0 < Bs.length ? `有 ${N0} 顆沒剪開` : '沒有剪開'); if (Nm > 5) L.push('剪得太碎'); if (w < 0.15) L.push('沒淋白醬'); else if (w < 0.6) L.push('白醬太少'); if (o < 0.15) L.push('沒淋橘醬'); else if (o < 0.6) L.push('橘醬太少'); if (w > 1.9 || o > 1.9) L.push('醬汁太多'); if (S.patience < 0.2) L.push('讓客人等太久');
+  const rows = [['夾取與下鍋', grab, 10], ['炸製程度', fry, 25], ['撈取完整度', scoop, 10], ['瀝油', drain, 10], ['剪切品質', cut, 15], ['白醬與橘醬', sv, 20], ['等待時間', time, 10]].map(r => [r[0], Math.round(r[1]), r[2]]), total = rows.reduce((a, r) => a + r[1], 0);
+  const line = drops ? '老闆，這份是地板限定套餐嗎？' : hi > 1.45 ? pick(['老闆，你是不是跟肉圓有仇？', '這個顏色是醬油還是碳？', '我點的是肉圓，不是木炭。']) : lo < 0.7 ? pick(['老闆，裡面還沒睡醒吧？', '這顆有點太有嚼勁了。']) : dr < 0.3 ? pick(['這碗的油可以拿去點燈了。', '老闆，肉圓還在游泳耶。']) : Nm > 5 ? pick(['你是要讓我吃肉圓還是吃肉圓碎片？', '可以幫我找回原本的肉圓嗎？']) : w + o > 4.2 ? pick(['這碗是肉圓還是游泳池？', '醬汁不用錢是不是？']) : w + o < 0.5 ? '醬呢？老闆你的醬在放假嗎？' : N0 ? '沒剪開，是想燙死我嗎？' : total >= 88 ? pick(['這才是台中肉圓！', '老闆，再來一份！', '這個可以列入文化資產了。']) : total < 55 ? '老闆，我先去隔壁吃碗麵冷靜一下。' : pick(['嗯……還可以啦。', '跟我阿嬤做的有點像。']);
+  return {rows, total, line, mood: total >= 80 ? 'happy' : hi > 1.45 || drops ? 'shock' : total < 60 ? 'angry' : 'wait', title: total >= 90 ? '肉圓界傳奇' : total >= 75 ? '專業肉圓師傅' : total >= 60 ? '普通小吃店水準' : total >= 40 ? '老闆需要再練練' : '建議今天先休息'};
 }
 function serve() {
-  if (S.mode !== 'play' || !S.bowl || !S.bowl.bun) return; if (S.tool) setTool(null); S.mode = 'done'; S.res = score(); S.reveal = -2.1; S.from = {x: S.bowl.x, z: S.bowl.z}; S.mt = 0; document.body.dataset.mode = 'done'; beep(1200, 1200, 0.5, 0.12); beep(1800, 1800, 0.6, 0.08); guest.mood = 'hope'; $('say').classList.remove('on');
+  if (S.mode !== 'play' || !full() || S.held) return; if (S.tool) setTool(null); S.mode = 'done'; S.res = score(); S.reveal = -2.1; S.from = {x: S.bowl.x, z: S.bowl.z}; S.mt = 0; document.body.dataset.mode = 'done'; beep(1200, 1200, 0.5, 0.12); beep(1800, 1800, 0.6, 0.08); guest.mood = 'hope'; $('say').classList.remove('on');
 }
 function showResult() {
   const r = S.res; let best = 0; try { best = +localStorage.getItem('bawan_best') || 0; if (r.total > best) localStorage.setItem('bawan_best', r.total); } catch (_) { }
@@ -840,18 +857,42 @@ function showResult() {
 
 // ---- hint for the step the player is on
 function hint() {
-  const B = S.bowl, f = S.buns.filter(b => b.where === 'pot'), k = S.tool; if (B && B.bun) { const n = B.bun.cuts.length; if (n < 1) return k === 'scissors' ? '對準肉圓按「剪」，剪開表皮散熱' : '拿剪刀把表皮剪開散熱'; if (sauce.white < TARGET * 0.5) return k === 'white' ? '在碗上按住，淋白醬' : n < 2 ? '再剪一刀成十字，或舀白醬' : '舀白醬，淋在肉圓上'; if (sauce.orange < TARGET * 0.5) return k === 'orange' ? '在碗上按住，淋橘醬' : '再舀橘醬淋上去'; return '完成了！按「上菜」端給客人'; }
-  if (!S.pick && (S.held && S.held.cook > 0.3 || f.some(b => b.cook > 0.45))) return '點旁邊疊好的橘碗或綠碗，拿一個過來'; const rk = S.buns.some(b => b.where === 'rack' && b.cook > 0.3); if (rk && !S.held && !f.length) return '用夾子把網架上的肉圓夾進碗裡'; if (S.held) return k === 'tongs' ? (S.held.cook > 0.3 ? '移到碗上方放開' : '拖到油鍋上方，放開手指下鍋') : '慢慢移到碗上方，放開手指'; if (f.length) return k === 'ladle' ? '看顏色，金黃就伸進油鍋撈起來' : '看著顏色變化，準備拿漏勺'; return k === 'tongs' ? '按住生肉圓夾緊，別太快拖走' : '拿起夾子';
+  const B = S.bowl, k = S.tool, pot = S.buns.filter(b => b.where === 'pot'), rack = S.buns.filter(b => b.where === 'rack' && b.cook > 0.3), T = target(), sent = count('pot', 'rack', 'ladle', 'bowl'), many = S.order > 1;
+  if (S.held) return k === 'tongs' ? (S.held.cook > 0.3 ? S.pick ? '移到碗上方放開' : '先放回網架，拿一個碗過來' : '拖到油鍋上方，放開手指下鍋') : '移到網架上放開，瀝掉多餘的油';
+  if (full()) { const u = B.buns.filter(b => !b.cuts.length).length, n = Math.min(...B.buns.map(b => b.cuts.length)); if (u) return k === 'scissors' ? many ? `對準肉圓按「剪」，還有 ${u} 顆` : '對準肉圓按「剪」，剪開表皮散熱' : '拿剪刀把表皮剪開散熱'; if (sauce.white < T * 0.55) return k === 'white' ? many ? '按住來回移動，每顆都淋到白醬' : '在碗上按住，淋白醬' : n < 2 ? '轉向再剪成十字，或舀白醬' : '舀白醬，淋在肉圓上'; if (sauce.orange < T * 0.55) return k === 'orange' ? '在碗上按住，淋橘醬' : '再舀橘醬淋上去'; return '完成了！按「上菜」端給客人'; }
+  if (sent < S.order && !(pot.some(b => b.cook > 0.75))) return k === 'tongs' ? many ? `按住生肉圓夾下鍋（${sent}／${S.order}）` : '按住生肉圓夾緊，別太快拖走' : '拿起夾子';
+  if (pot.length) return k === 'ladle' ? pot.some(b => b.cook > 0.8) ? '金黃了！伸進油鍋撈起來' : '看顏色，等它變金黃' : '看著顏色變化，準備拿漏勺';
+  if (rack.length) { const d = Math.min(...rack.map(b => b.drain)); if (d < 1 && !S.pick) return `瀝油中 ${Math.round(d * 100)}%，油滴完再裝碗`; if (!S.pick) return '瀝好了！點一疊橘碗或綠碗，拿一個過來'; return k === 'tongs' ? many ? `把肉圓夾進碗裡（${B ? B.buns.length : 0}／${S.order}）` : '把網架上的肉圓夾進碗裡' : '拿夾子，把肉圓夾進碗裡'; }
+  return '拿起夾子';
 }
 const NAG = ['老闆，肉圓還在裡面讀書嗎？', '請問今天是現炸還是現等？', '我只是想吃個肉圓，不是要等一場演唱會。', '老闆，你是不是忘記我了？'], NAGR = ['快快快，我機車停紅線！', '老闆～好了沒？好了沒？', '我外送都送完三單了！', '老闆，你是不是忘記我了？'];
 
 // ---- camera
 const shot = {p: V3(0, 9.3, 8.9), t: V3(0, 0, 0.75)}, cur = {p: V3(0, 6, 12), t: V3(0, 1, -3)}, want = {p: V3(0, 0, 0), t: V3(0, 0, 0)};
+// 每個階段的構圖：看向哪裡、距離、俯角、方位
+const aimAt = (x, y, z, dist, el, yaw = 0) => { el *= Math.PI / 180; want.t.set(x, y, z); want.p.set(x + Math.sin(yaw) * Math.cos(el) * dist, y + Math.sin(el) * dist, z + Math.cos(yaw) * Math.cos(el) * dist); };
+const wide = () => { want.p.copy(shot.p); want.t.copy(shot.t); };
+function stageCam() {
+  const k = S.tool, t = uT.value, pot = S.buns.filter(b => b.where === 'pot'), rack = S.buns.filter(b => b.where === 'rack'), cooked = rack.filter(b => b.cook > 0.3), sent = count('pot', 'rack', 'ladle', 'bowl'), T = target(), drift = Math.sin(t * 0.35) * 0.06;
+  const plating = () => S.big ? aimAt(0.55, 0.4, 2.75, 10.8, 54) : aimAt(0.4, 0.5, 2.35, 9.6, 54);
+  if (S.held) { if (k === 'ladle') return S.stage = 'lift', S.pick ? wide() : aimAt(0, 0.8, 0.95, 9.4, 50); if (S.held.cook > 0.3 && S.pick) return S.stage = 'plating', plating(); return S.stage = 'carry', wide(); }
+  if (S.target || S.tip > 0) return;
+  if (full()) {
+    const x = WORK.x, z = WORK.z + 0.3, s = S.big ? 1.38 : 1, done = S.bowl.buns.every(b => b.cuts.length) && sauce.white > T * 0.55 && sauce.orange > T * 0.55;
+    if (k === 'white') return S.stage = 'white', aimAt(x, 0.2, z, 6 * s, 50, -0.22); if (k === 'orange') return S.stage = 'orange', aimAt(x, 0.2, z, 5.8 * s, 45, 0.24);
+    if (k === 'scissors') return S.stage = 'cut', aimAt(x, 0.2, z, 5.6 * s, 57); if (done) return S.stage = 'beauty', aimAt(x, 0.3, z, 5 * s, 34, 0.2 + drift); return S.stage = 'bowl', aimAt(x, 0.2, z, 5.8 * s, 50, 0.1);
+  }
+  if (k === 'ladle' && pot.length) return S.stage = 'scoop', aimAt(0, 0.6, 0.35, 8.2, 54);
+  if (sent < S.order) { if (k === 'tongs' && !rack.some(b => b.cook < 0.3) && count('plate')) return S.stage = 'grab', aimAt(PLATE.x + 0.15, 0.1, PLATE.z - 0.05, 7.6, 52, 0.08); return S.stage = 'start', wide(); }
+  if (pot.length) return S.stage = 'fry', aimAt(0, 0.6, 0.25, 7.6, 44, drift);
+  if (cooked.length) { if (S.pick) return S.stage = 'plating', plating(); if (cooked.some(b => b.drain < 1)) return S.stage = 'drain', aimAt(0, 1.0, 1.75, cooked.length > 1 ? 6.8 : 5.4, 36, drift * 2); return S.stage = 'pick', S.big ? aimAt(2.15, 0.6, -2.1, 10.6, 50) : aimAt(1.45, 0.6, -2.2, 8.6, 50); }
+  S.stage = 'start'; wide();
+}
 function camera(dt) {
-  let k = 2.6; const t = uT.value, B = S.bowl;
+  let k = 2.6; const t = uT.value;
   if (S.mode === 'title') { want.p.set(Math.sin(t * 0.25) * 0.8, 6.2, 6.6); want.t.set(0, -1.15, -1.1); }
-  else if (S.mode === 'play') { if (!ptr.down) { if (B && B.bun && B.bun.bodies[0].region === 'bowl' && ['scissors', 'white', 'orange'].includes(S.tool)) { const s = S.tool === 'scissors' ? 1 : 1.12; want.p.set(B.x * 0.9, 4.5 * s, B.z + 3.5 * s); want.t.set(B.x * 0.97, 0.15, B.z + 0.35); } else { want.p.copy(shot.p); want.t.copy(shot.t); } if (S.tool === 'ladle' || S.tool === 'tongs' && S.held) { want.p.set(0, 9.0, 8.6); want.t.set(0, shot.t.y, 0.75); } } if (S.held) want.t.x = clamp(tools[S.tool].p.x * 0.06, -0.15, 0.15); }
-  else if (S.reveal < 0) { want.p.set(0, 6.4, 3.4); want.t.set(0, 1.2, -4); k = 2.2; } else if (S.reveal < 2.6) { want.p.set(0, 6.1, 3.2); want.t.set(0, 2.1, -3.8); k = 3; } else { want.p.set(0, 7, 4.2); want.t.set(0, 0.2, -3); k = 2.2; }
+  else if (S.mode === 'play') { if (!ptr.down || S.held) stageCam(); if (S.held) k = 2; }
+  else if (S.reveal < 0) { want.p.set(0, 6.4, 3.4); want.t.set(0, 1.2, -4); k = 2.2; } else if (S.reveal < 2.6) { want.p.set(0, S.big ? 6.6 : 6.1, S.big ? 4.2 : 3.2); want.t.set(0, 2.1, -3.8); k = 3; } else { want.p.set(0, 7, 4.2); want.t.set(0, 0.2, -3); k = 2.2; }
   const a = 1 - Math.exp(-k * dt); cur.p.lerp(want.p, a); cur.t.lerp(want.t, a); cam.position.copy(cur.p); cam.lookAt(cur.t); cam.updateMatrixWorld(); if (ptr.down && S.mode === 'play') aim();
 }
 function resize() { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, S.low ? 1.25 : 2)); renderer.setSize(w, h, false); cam.aspect = w / h; cam.fov = clamp(2 * Math.atan(Math.tan(0.207) / Math.min(cam.aspect, 0.5)) * 180 / Math.PI, 44, 62); const sh = clamp((780 - h) / 180, 0, 1); cam.fov += 5 * sh; shot.t.y = 0.1 * sh; cam.updateProjectionMatrix(); }
@@ -862,26 +903,29 @@ const H = 1 / 120; let acc = 0; const _c = new THREE.Color(), _s = V3(1, 1, 1), 
 function tick(dt) {
   uT.value += dt; const t = uT.value;
   if (S.mode === 'play') {
-    S.time += dt; S.patience = clamp(1 - S.time / guest.f.wait, 0, 1); if (S.patience < S.nextLine) { S.nextLine -= 0.22; say((guest.type === 'rush' ? NAGR : NAG)[Math.min(3, S.nag++)]); guest.mood = 'bored'; }
-    useTool(dt); if (S.buns.every(b => b.where === 'floor')) { [...S.buns].forEach(killBun); fillPlate(); }
+    S.time += dt; S.patience = clamp(1 - S.time / (guest.f.wait * (1.1 + 0.5 * (S.order - 1))), 0, 1); if (S.patience < S.nextLine) { S.nextLine -= 0.22; say((guest.type === 'rush' ? NAGR : NAG)[Math.min(3, S.nag++)]); guest.mood = 'bored'; }
+    useTool(dt); if (!S.held && !S.target && !count('plate') && S.buns.length - count('floor') < S.order) { S.buns.filter(b => b.where === 'floor').forEach(killBun); for (const [x, z] of [[-0.49, -0.3], [0.49, -0.3], [0, 0.55]].slice(0, S.order - S.buns.length)) newBun(PLATE.x + x, PLATE.z + z); toast('再補幾顆生肉圓'); }
   } else if (S.mode === 'done') {
-    S.mt += dt; const B = S.bowl, k = smooth(0.3, 1.25, S.mt), ox = B.x, oy = B.y, oz = B.z; B.x = lerp(S.from.x, HOLD.x, k); B.z = lerp(S.from.z, HOLD.z, k); B.y = 2.95 * smooth(0, 0.5, S.mt) - (2.95 - HOLD.y) * smooth(0.95, 1.3, S.mt); for (const b of B.bun.bodies) { b.move(B.x - ox, B.y - oy, B.z - oz); b.sync(); } const r0 = S.reveal; S.reveal += dt; if (r0 < 0 && S.reveal >= 0) { guest.mood = S.res.mood; say(S.res.line, 4); if (S.res.mood === 'happy') { beep(660, 880, 0.15, 0.12); setTimeout(() => beep(880, 1320, 0.25, 0.12), 150); } else beep(300, 140, 0.4, 0.12, 'triangle'); } if (r0 < 2.9 && S.reveal >= 2.9) showResult();
+    S.mt += dt; const B = S.bowl, k = smooth(0.3, 1.25, S.mt), ox = B.x, oy = B.y, oz = B.z; B.x = lerp(S.from.x, HOLD.x, k); B.z = lerp(S.from.z, HOLD.z, k); B.y = 2.95 * smooth(0, 0.5, S.mt) - (2.95 - HOLD.y) * smooth(0.95, 1.3, S.mt); for (const { bodies: [b] } of B.buns) { b.move(B.x - ox, B.y - oy, B.z - oz); b.sync(); } const r0 = S.reveal; S.reveal += dt; if (r0 < 0 && S.reveal >= 0) { guest.mood = S.res.mood; say(S.res.line, 4); if (S.res.mood === 'happy') { beep(660, 880, 0.15, 0.12); setTimeout(() => beep(880, 1320, 0.25, 0.12), 150); } else beep(300, 140, 0.4, 0.12, 'triangle'); } if (r0 < 2.9 && S.reveal >= 2.9) showResult();
   }
-  if (S.mode === 'play') bowls.forEach(b => { const on = b === S.pick, dx = (on ? WORK.x : b.hx) - b.x, dz = (on ? WORK.z : b.hz) - b.z, far = Math.hypot(dx, dz); if (b.bun) return; const fly = on ? S.tool ? 3.8 : 2.3 : 3; if (far > 0.05) { b.y = damp(b.y, fly, 13, dt); if (b.y > fly - 0.4) { b.x = damp(b.x, b.x + dx, 9, dt); b.z = damp(b.z, b.z + dz, 9, dt); } } else { b.x += dx * 0.3; b.z += dz * 0.3; b.y = damp(b.y, on ? 0 : b.hy, 12, dt); } if (on && far < 0.02 && b.y < 0.02) { b.x = WORK.x; b.z = WORK.z; b.y = 0; } });
+  if (S.mode === 'play') bowls.forEach(b => { const on = b === S.pick, dx = (on ? WORK.x : b.hx) - b.x, dz = (on ? WORK.z : b.hz) - b.z, far = Math.hypot(dx, dz); if (b.buns.length) return; const fly = on ? S.tool ? 3.8 : 2.3 : 3; if (far > 0.05) { b.y = damp(b.y, fly, 13, dt); if (b.y > fly - 0.4) { b.x = damp(b.x, b.x + dx, 9, dt); b.z = damp(b.z, b.z + dz, 9, dt); } } else { b.x += dx * 0.3; b.z += dz * 0.3; b.y = damp(b.y, on ? 0 : b.hy, 12, dt); } if (on && far < 0.02 && b.y < 0.02) { b.x = WORK.x; b.z = WORK.z; b.y = 0; } });
   bowls.forEach(b => b.mesh.position.set(b.x, b.y, b.z)); if (S.bowl) sauce.mesh.position.set(S.bowl.x, S.bowl.y, S.bowl.z);
   // soft bodies
   let frying = 0; acc = Math.min(acc + dt, 0.05); const steps = Math.floor(acc / H); acc -= steps * H; let moved = false;
   for (const bun of [...S.buns]) {
-    const inOil = bun.where === 'pot' || bun.where === 'ladle' && bun.bodies[0].c.y < POT.oil + 0.15; if (inOil) { bun.cook += dt / 14; S.n.fromPot = 1; frying++; const b = bun.bodies[0]; if (Math.random() < dt * 5) b.kick(rnd(-0.25, 0.25), rnd(-0.1, 0.35), rnd(-0.25, 0.25)); if (Math.random() < dt * 60) { const a = rnd(TAU), r = rnd(0.42, 0.66); part('bub', b.c.x + Math.cos(a) * r, POT.oil, b.c.z + Math.sin(a) * r, rnd(0.015, 0.05), rnd(0.25, 0.6), 0xffd890); } }
+    const inOil = bun.where === 'pot' || bun.where === 'ladle' && bun.bodies[0].c.y < POT.oil + 0.15; if (inOil) { bun.cook += dt / (14 + 3.2 * (S.order - 1)); S.n.fromPot = 1; frying++; const b = bun.bodies[0]; if (Math.random() < dt * 5) b.kick(rnd(-0.25, 0.25), rnd(-0.1, 0.35), rnd(-0.25, 0.25)); if (Math.random() < dt * 60) { const a = rnd(TAU), r = rnd(0.42, 0.66); part('bub', b.c.x + Math.cos(a) * r, POT.oil, b.c.z + Math.sin(a) * r, rnd(0.015, 0.05), rnd(0.25, 0.6), 0xffd890); } }
     if (bun.splash && bun.bodies[0].c.y < POT.oil + 0.2) { bun.splash = false; hiss(2600, 0.9, 0.5); const b = bun.bodies[0]; for (let i = 0; i < 26; i++) { const a = rnd(TAU); part('drip', b.c.x + Math.cos(a) * 0.5, POT.oil + 0.05, b.c.z + Math.sin(a) * 0.5, rnd(0.02, 0.045), 0.6, 0xe9a52c, Math.cos(a) * rnd(0.5, 1.6), rnd(2, 5), Math.sin(a) * rnd(0.5, 1.6)); } }
     if (bun.land && bun.bodies[0].c.y < 0.55) { bun.land = false; hiss(300, 0.12, 0.35); beep(130, 70, 0.12, 0.2); }
     if (bun.drip > 0) { bun.drip -= dt; if (Math.random() < dt * 16) part('drip', bun.bodies[0].c.x + rnd(-0.4, 0.4), bun.bodies[0].c.y - 0.2, bun.bodies[0].c.z + rnd(-0.4, 0.4), 0.025, 0.8, 0xe9a52c, 0, -0.5, 0); }
-    if (inOil) bun.oil = 1; bun.cuts.forEach((c, i) => { bun.mat.u.uOpen.value[i] = bun.cuts[i] = damp(c, 1, 5, dt); }); bun.mat.u.uCook.value = bun.cook; bun.mat.u.uOil.value = damp(bun.mat.u.uOil.value, bun.oil, 1.5, dt);
-    if (S.mode === 'done' || S.mode === 'result') { if (bun === S.bowl.bun) continue; }
+    if (bun.where === 'rack' && bun.cook > 0.2 && S.mode === 'play') { // 瀝油：油一滴一滴落下，表面油光慢慢退
+      const d0 = bun.drain, b = bun.bodies[0]; bun.drain = Math.min(1, bun.drain + dt / DRAIN); bun.oil = 1 - 0.6 * bun.drain; if (Math.random() < dt * 26 * (1.08 - bun.drain)) { const a = rnd(TAU), r = rnd(0.1, 0.5); part('drip', b.c.x + Math.cos(a) * r, RACK_Y - 0.05, b.c.z + Math.sin(a) * r, rnd(0.02, 0.036), 0.28, 0xe9a52c, 0, -0.3, 0); if (Math.random() < 0.3) hiss(2200, 0.05, 0.04); } if (d0 < 1 && bun.drain >= 1) { beep(980, 1300, 0.1, 0.08); if (!S.buns.some(q => q.where === 'rack' && q.cook > 0.2 && q.drain < 1)) toast('瀝好了！'); }
+    }
+    if (inOil) { bun.oil = 1; bun.drain = 0; } bun.cuts.forEach((c, i) => { bun.mat.u.uOpen.value[i] = bun.cuts[i] = damp(c, 1, 5, dt); }); bun.mat.u.uCook.value = bun.cook; bun.mat.u.uOil.value = damp(bun.mat.u.uOil.value, bun.oil, 1.5, dt);
+    if (S.mode === 'done' || S.mode === 'result') { if (bun.where === 'bowl') continue; }
     for (const b of bun.bodies) { if (b.quiet > 0.6) continue; for (let i = 0; i < steps; i++) b.step(H, collide); b.sync(); if (steps) { const v = Math.hypot(b.vc.x, b.vc.y, b.vc.z); b.quiet = v < 0.07 && ['plate', 'counter', 'bowl', 'floor', 'rack'].includes(b.region) ? b.quiet + dt : 0; } if (b.region === 'bowl') moved = true; }
   }
   // sauce
-  if (S.bowl && S.bowl.bun && S.mode === 'play' && (moved || sauce.live > 0)) { sauce.live -= dt; sauce.raster(S.bowl.bun.bodies, S.bowl.x, S.bowl.y, S.bowl.z); if (sauce.mesh.visible) { sauce.flow(); sauce.sync(); } }
+  if (S.bowl && S.bowl.buns.length && S.mode === 'play' && (moved || sauce.live > 0)) { sauce.live -= dt; sauce.raster(S.bowl.buns.flatMap(b => b.bodies), S.bowl.x, S.bowl.y, S.bowl.z); if (sauce.mesh.visible) { sauce.flow(); sauce.sync(); } }
   // oil surface
   { const P = oil.geometry.attributes.position, N = oil.geometry.attributes.normal, A = 0.006 + 0.008 * Math.min(2, frying); for (let i = 1; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), a = x * 5 + t * 2.3, b = z * 6 - t * 2.9, c = (x + z) * 9 + t * 5; P.setY(i, A * (Math.sin(a) + Math.sin(b) + 0.5 * Math.sin(c))); const nx = -A * (5 * Math.cos(a) + 4.5 * Math.cos(c)), nz = -A * (6 * Math.cos(b) + 4.5 * Math.cos(c)), l = 1 / Math.hypot(nx, 1, nz); N.setXYZ(i, nx * l, l, nz * l); } P.needsUpdate = N.needsUpdate = true; if (Math.random() < dt * 5) { const a = rnd(TAU), r = rnd(1.8); part('bub', POT.x + Math.cos(a) * r, POT.oil, POT.z + Math.sin(a) * r, rnd(0.01, 0.025), 0.5, 0xffd890); } }
   if (fryGain) fryGain.gain.value = damp(fryGain.gain.value, muted ? 0 : frying ? 0.05 + 0.02 * frying : 0.006, 5, dt);
@@ -889,19 +933,19 @@ function tick(dt) {
   for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.t += dt; if (p.type === 'drip') { p.vy -= 14 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; if (p.y < 0.02) p.t = 9; } if (p.t > p.life) parts.splice(i, 1); }
   pm.count = parts.length; parts.forEach((p, i) => { const s = p.type === 'bub' ? p.r * Math.sin(Math.min(1, p.t / p.life) * Math.PI * 0.85 + 0.2) : p.r; _m.compose(_v.set(p.x, p.y, p.z), _i, _s.setScalar(s)); pm.setMatrixAt(i, _m); pm.setColorAt(i, p.c); }); pm.instanceMatrix.needsUpdate = true; if (pm.instanceColor) pm.instanceColor.needsUpdate = true;
   steam.forEach(s => { s.t += dt * 0.3; if (s.t > 1) { s.t = 0; s.a = rnd(TAU); s.r = rnd(1.5); } const r = s.r || 0.4; s.position.set(POT.x + Math.cos(s.a) * r + Math.sin(t + s.a) * 0.1, 0.8 + s.t * 2.2, POT.z + Math.sin(s.a) * r); s.scale.setScalar(0.7 + s.t * 1.2); s.material.opacity = Math.sin(s.t * Math.PI) * (0.1 + 0.1 * Math.min(1, frying)); });
-  { const bn = S.bowl && S.bowl.bun, hot = bn && bn.cuts.length ? clamp(bn.cook * 1.3, 0.2, 1) : 0; S.puff = Math.max(0, (S.puff || 0) - dt * 0.5); bsteam.forEach((s, i) => { s.t += dt * (0.45 + 0.5 * S.puff); if (s.t > 1) { s.t -= 1; s.a = rnd(-0.22, 0.22); s.b = rnd(-0.22, 0.22); } s.visible = hot > 0; if (!hot) return; s.position.set(S.bowl.x + s.a + Math.sin(t * 2 + i) * 0.09 * s.t, S.bowl.y + 0.5 + s.t * 1.5, S.bowl.z + s.b); s.scale.setScalar(0.28 + s.t * 0.85); s.material.opacity = Math.sin(s.t * Math.PI) * hot * (0.22 + 0.5 * S.puff); }); }
+  { const bn = S.bowl && S.bowl.buns.find(b => b.cuts.length), hot = bn ? clamp(bn.cook * 1.3, 0.2, 1) : 0; S.puff = Math.max(0, (S.puff || 0) - dt * 0.5); bsteam.forEach((s, i) => { s.t += dt * (0.45 + 0.5 * S.puff); if (s.t > 1) { s.t -= 1; const q = S.bowl ? pick(S.bowl.buns.filter(b => b.cuts.length)) : null, c = q ? q.bodies[0].c : {x: 0, z: 0}, B = S.bowl || c; s.a = c.x - B.x + rnd(-0.2, 0.2); s.b = c.z - B.z + rnd(-0.2, 0.2); } s.visible = hot > 0; if (!hot) return; s.position.set(S.bowl.x + s.a + Math.sin(t * 2 + i) * 0.09 * s.t, S.bowl.y + 0.5 + s.t * 1.5, S.bowl.z + s.b); s.scale.setScalar(0.28 + s.t * 0.85); s.material.opacity = Math.sin(s.t * Math.PI) * hot * (0.22 + 0.5 * S.puff); }); }
   if (guest) animGuest(dt); camera(dt);
   // hud
   if ((toastT -= dt) < 0) $('toast').classList.remove('on'); if ((sayT -= dt) < 0) $('say').classList.remove('on'); else if (guest) { $('say').style.top = ($('card').getBoundingClientRect().bottom || 40) + 34 + 'px'; }
-  if (S.mode === 'play') { const h = hint(); if (h !== S.hint) $('hint').textContent = S.hint = h; $('pat').style.setProperty('--v', S.patience); $('pat').dataset.l = S.patience < 0.25 ? 'low' : ''; $('serve').hidden = !(S.bowl && S.bowl.bun && !S.held); }
+  if (S.mode === 'play') { const h = hint(); if (h !== S.hint) $('hint').textContent = S.hint = h; $('pat').style.setProperty('--v', S.patience); $('pat').dataset.l = S.patience < 0.25 ? 'low' : ''; $('serve').hidden = !(full() && !S.held); }
 }
 let last = 0, slow = 0, frames = 0; function loop(now) { requestAnimationFrame(loop); const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; if (window.__hold) return; tick(dt); renderer.render(scene, cam); if (++frames > 60 && !S.low && document.visibilityState === 'visible') { slow = lerp(slow, dt, 0.02); if (slow > 0.03) { S.low = true; resize(); } } }
 
 // ---- buttons
 const ORDER = ['normal', 'rush', 'critic']; $('bar').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { audioOn(); setTool(b.dataset.k === S.tool ? null : b.dataset.k); } });
 $('snip').addEventListener('click', snip); $('turn').addEventListener('click', () => { S.yaw = (S.yaw + Math.PI / 4); if (S.yaw > Math.PI * 0.7) S.yaw -= Math.PI; }); $('serve').addEventListener('click', serve);
-$('start').addEventListener('click', () => { audioOn(); begin('normal'); }); $('next').addEventListener('click', () => begin(ORDER[++S.served % 3])); $('again').addEventListener('click', () => begin(guest.type)); $('mute').addEventListener('click', () => { muted = !muted; $('mute').textContent = muted ? '開聲音' : '靜音'; });
+$('start').addEventListener('click', () => { audioOn(); begin('normal', 1); }); $('next').addEventListener('click', () => { ++S.served; begin(ORDER[S.served % 3], S.served < 3 ? S.served + 1 : 1 + rnd(3) | 0); }); $('again').addEventListener('click', () => begin(guest.type, S.order)); $('mute').addEventListener('click', () => { muted = !muted; $('mute').textContent = muted ? '開聲音' : '靜音'; });
 S.n = {}; S.patience = 1; person('dhara'); makeGuest('normal'); Object.values(tools).forEach(restTool); fillPlate(); resize(); requestAnimationFrame(loop);
-window.__g = {PEOPLE, GRIP, LOOK, HOLD, SAUCE_POT, EDGE, setHand, setFingers, solids, get guest() { return guest; }, animGuest, S, ptr, tools, sauce, bowls, tick, cam, render: () => renderer.render(scene, cam), begin, setTool, serve, snip};
+window.__g = {PEOPLE, FIST, RACKS, WORK, get BD() { return BD; }, GRIP, LOOK, HOLD, SAUCE_POT, EDGE, setHand, setFingers, solids, get guest() { return guest; }, animGuest, S, ptr, tools, get sauce() { return sauce; }, bowls, tick, cam, render: () => renderer.render(scene, cam), begin, setTool, serve, snip};
 
 }</script></body></html>
