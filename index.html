@@ -23,6 +23,7 @@ button{font:inherit;font-weight:800;color:var(--ink);border:0;cursor:pointer;min
 #acts{display:flex;justify-content:flex-end;gap:10px;margin-bottom:10px}#acts button{padding:0 20px;min-height:54px;border-radius:14px;background:var(--cream);font-size:18px;box-shadow:0 4px 0 #b99a62}#snip,#turn{display:none}#acts[data-k=cut] #snip,#acts[data-k=cut] #turn{display:block}#acts #serve{background:var(--red);color:#fff;box-shadow:0 4px 0 #6d120b;margin-left:auto;order:3}#acts button:active{transform:translateY(3px);box-shadow:none}
 #hint{display:block;text-align:center;color:#fff;font-weight:800;background:rgba(42,21,16,.82);border-radius:10px 10px 0 0;padding:7px 10px;font-size:15px}
 #bar{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:#8d1a12;border-radius:0 0 14px 14px;overflow:hidden}#bar button{background:var(--red);color:var(--cream);min-height:54px;font-size:17px}#bar button[aria-pressed=true]{background:var(--yel);color:var(--ink)}
+#take{display:none;width:100%;min-height:68px;border-radius:16px;background:#d70f64;color:#fff;font-size:26px;box-shadow:0 5px 0 #8a0a41;animation:ring .5s infinite alternate}.ring #take{display:block}.ring #acts,.ring #hint,.ring #bar,.ring #pat{display:none}.ring #tag{flex:1}@keyframes ring{to{transform:scale(1.03)}}
 #title,#result{display:none}[data-mode=title] #title,[data-mode=result] #result{display:flex}
 #title{inset:0;flex-direction:column;justify-content:flex-end;align-items:center;padding:24px 20px calc(env(safe-area-inset-bottom) + 36px);background:linear-gradient(transparent 45%,rgba(58,16,8,.88) 82%)}
 h1{font-size:clamp(48px,15.5vw,84px);line-height:1.02;font-weight:900;color:var(--yel);text-align:center;-webkit-text-stroke:10px var(--red);paint-order:stroke fill;letter-spacing:.01em}
@@ -31,16 +32,16 @@ h1{font-size:clamp(48px,15.5vw,84px);line-height:1.02;font-weight:900;color:var(
 #result{bottom:0;justify-content:center}.sheet{pointer-events:auto;background:var(--cream);width:100%;max-width:560px;max-height:66vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 20px calc(env(safe-area-inset-bottom) + 18px);animation:up .4s cubic-bezier(.2,.9,.3,1)}@keyframes up{from{transform:translateY(100%)}}
 .hd{display:flex;align-items:center;gap:14px}#total{font-size:64px;line-height:1;font-weight:900;color:var(--red);font-variant-numeric:tabular-nums}#rank{font-size:21px;font-weight:900;line-height:1.2}#best{font-size:13px;font-weight:700}
 #quote{font-weight:700;margin:8px 0}#rows div{display:grid;grid-template-columns:6em 1fr 3.2em;gap:10px;align-items:center;font-size:14px;padding:2px 0}#rows i{height:10px;border-radius:5px;background:linear-gradient(90deg,#e8860c calc(var(--v)*100%),#ead8ae 0)}#rows b{text-align:right;font-variant-numeric:tabular-nums}
-#log{font-size:14px;margin:8px 0 12px}.two{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}.two button{border-radius:14px;min-height:52px}.two #again{background:#ead8ae}.two .go{font-size:18px;padding:0}
-@media(prefers-reduced-motion:reduce){.sheet{animation:none}}
+#log{font-size:14px;margin:8px 0 12px}.two .go{width:100%;min-height:54px;font-size:18px;padding:0}
+@media(prefers-reduced-motion:reduce){.sheet,#take{animation:none}}
 </style></head><body data-mode="title">
 <canvas id="c" aria-label="肉圓攤遊戲畫面"></canvas>
 <div class="ui" id="top"><div id="card"><span id="who"></span><span id="tag"></span><div id="pat"></div><button id="mute">靜音</button></div></div>
 <div id="say" role="status"></div><div id="toast" role="status"></div>
-<div class="ui" id="bottom"><div id="acts"><button id="turn">轉向</button><button id="snip">剪！</button><button id="serve" hidden>上菜</button></div><span id="hint"></span>
+<div class="ui" id="bottom"><div id="acts"><button id="turn">轉向</button><button id="snip">剪！</button><button id="serve" hidden>上菜</button></div><span id="hint"></span><button id="take">接單</button>
 <div id="bar"><button data-k="tongs">夾子</button><button data-k="ladle">漏勺</button><button data-k="scissors">剪刀</button><button data-k="white">白醬</button><button data-k="orange">橘醬</button></div></div>
-<div class="ui" id="title"><h1>晚餐<br>吃肉圓</h1><p>夾、炸、撈、瀝、剪、淋，親手做給等在前面的客人。</p><button class="go" id="start">開始營業</button><small>人物模型：<a href="https://sketchfab.com/3d-models/dhara-female-charactor-ff90998086d448de8b9445bbc3666ce5" target="_blank" rel="noopener">Dhara</a>、<a href="https://sketchfab.com/3d-models/anil-charactor-cd288632a2c14f018d4a27fc2c4e2f02" target="_blank" rel="noopener">Anil</a>，作者 Vaibhav207，<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>，已修改</small></div>
-<div class="ui" id="result"><div class="sheet"><div class="hd"><span id="total"></span><div><div id="rank"></div><div id="best"></div></div></div><p id="quote"></p><div id="rows"></div><p id="log"></p><div class="two"><button id="again">再做一次</button><button class="go" id="next">下一位客人</button></div></div></div>
+<div class="ui" id="title"><h1>晚餐<br>吃肉圓</h1><p>夾、炸、撈、瀝、剪、淋，今天要招待五位客人。</p><button class="go" id="start">開始營業</button><small>人物模型：<a href="https://sketchfab.com/3d-models/dhara-female-charactor-ff90998086d448de8b9445bbc3666ce5" target="_blank" rel="noopener">Dhara</a>、<a href="https://sketchfab.com/3d-models/anil-charactor-cd288632a2c14f018d4a27fc2c4e2f02" target="_blank" rel="noopener">Anil</a>，作者 Vaibhav207，<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>，已修改</small></div>
+<div class="ui" id="result"><div class="sheet"><div class="hd"><span id="total"></span><div><div id="rank"></div><div id="best"></div></div></div><p id="quote"></p><div id="rows"></div><p id="log"></p><div class="two"><button class="go" id="next">下一位客人</button></div></div></div>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -254,15 +255,15 @@ class Soft {
     }
     this.geo.attributes.position.needsUpdate = this.geo.attributes.normal.needsUpdate = true;
   }
-  // 剪一刀：只剪開上表面。把切線兩側的原形往下收、刀口邊緣微微翻起，肉圓仍是完整一顆
+  // 剪一刀：剪開目前朝上的那一面（翻面後也一樣），回傳的第五個值是面：1 正面、-1 背面。把切線兩側的原形往下收、刀口邊緣微微翻起，肉圓仍是完整一顆
   slit(px, pz, dx, dz) {
     const L = this.toLocalLine(px, pz, dx, dz), b = L.x * L.dx + L.z * L.dz, c = L.x * L.x + L.z * L.z - 0.4 * 0.4, D = b * b - c; if (D <= 0) return null;
     const t0 = Math.max(-0.5, -b - Math.sqrt(D)), t1 = Math.min(0.5, -b + Math.sqrt(D)); if (t1 - t0 < 0.14) return null;
-    const A = [L.x + L.dx * t0, L.z + L.dz * t0, L.x + L.dx * t1, L.z + L.dz * t1], l = t1 - t0, q = this.q;
+    const sd = L.side, A = [L.x + L.dx * t0, L.z + L.dz * t0, L.x + L.dx * t1, L.z + L.dz * t1, sd], l = t1 - t0, q = this.q;
     for (let j = 0; j < this.n * 3; j += 3) {
-      const X = q[j] + this.qc[0] - A[0], Z = q[j + 2] + this.qc[2] - A[1]; if (q[j + 1] + this.qc[1] < 0.06) continue;
+      const X = q[j] + this.qc[0] - A[0], Z = q[j + 2] + this.qc[2] - A[1]; const y0 = q[j + 1] + this.qc[1]; if (sd > 0 ? y0 < 0.04 : y0 > -0.03) continue;
       const u = clamp(X * L.dx + Z * L.dz, 0, l), ex = X - L.dx * u, ez = Z - L.dz * u, d = Math.hypot(ex, ez), k = Math.sin(Math.PI * clamp(u / l, 0.12, 0.88)); if (d > 0.24) continue;
-      if (d < 0.1) q[j + 1] -= 0.1 * k * (1 - d / 0.1); else q[j + 1] += 0.035 * k * Math.sin((d - 0.1) / 0.14 * Math.PI);
+      let h = y0 * sd + (d < 0.1 ? -0.1 * k * (1 - d / 0.1) : 0.035 * k * Math.sin((d - 0.1) / 0.14 * Math.PI)); h = Math.max(h, sd > 0 ? 0.045 : 0.035); q[j + 1] = h * sd - this.qc[1]; // 兩面的切口底部至少隔 0.08，不會互相穿過
       const o = 0.045 * k * (1 - d / 0.24) / (d + 0.02); q[j] += ex * o; q[j + 2] += ez * o;
     }
     for (let i = 0; i < this.el.length; i++) { const a = this.e[i * 2] * 3, b2 = this.e[i * 2 + 1] * 3; this.el[i] = Math.hypot(q[a] - q[b2], q[a + 1] - q[b2 + 1], q[a + 2] - q[b2 + 2]); }
@@ -272,7 +273,8 @@ class Soft {
   toLocalLine(px, pz, dx, dz) {
     _q2.copy(this.rot).invert();
     const p = new THREE.Vector3(px - this.c.x, 0, pz - this.c.z).applyQuaternion(_q2), d = new THREE.Vector3(dx, 0, dz).applyQuaternion(_q2), l = Math.hypot(d.x, d.z) || 1;
-    return {x: p.x + this.qc[0], z: p.z + this.qc[2], dx: d.x / l, dz: d.z / l};
+    const u = new THREE.Vector3(0, 1, 0).applyQuaternion(_q2), side = u.y >= 0 ? 1 : -1; if (Math.abs(u.y) > 0.25) p.addScaledVector(u, ((side > 0 ? 0.2 : -0.1) - this.qc[1] - p.y) / u.y); // 歪著躺時，沿垂直線投到朝上的表面
+    return {x: p.x + this.qc[0], z: p.z + this.qc[2], dx: d.x / l, dz: d.z / l, side};
   }
   split(px, pz, dx, dz, reach) {
     const L = this.toLocalLine(px, pz, dx, dz), poly = this.poly || outlinePoly(this.seed), nx = -L.dz, nz = L.dx;
@@ -478,8 +480,8 @@ function bunMaterial() {
       vec3 skin=mix(sk,sk*.35+vec3(.24,.11,.06),thr*.5);
       vec3 inner=mix(mix(vec3(.56,.53,.47),vec3(.60,.48,.31),smoothstep(.4,1.2,uCook)),meat,1.-smoothstep(.9,1.04,q+(n1-.5)*.16));
       inner=mix(inner,sk,smoothstep(1.5,2.,uCook)*.7);
-      float sl=0.,lip=0.;for(int i=0;i<8;i++){if(uOpen[i]<=0.)continue;vec2 a=uCut[i].xy,b=uCut[i].zw,e=b-a;float L=length(e),u=clamp(dot(vR.xz-a,e)/(L*L),0.,1.);float d=length(vR.xz-a-e*u)+(n2-.5)*.014,w=.088*uOpen[i]*pow(sin(3.1416*clamp(u,.03,.97)),.6);sl=max(sl,1.-smoothstep(w*.8,w,d));lip=max(lip,(1.-smoothstep(w,w+.035,d))*step(.004,w));}
-      sl*=step(.03,vR.y);lip*=step(.03,vR.y);gSlit=sl;
+      float sl=0.,lip=0.;for(int i=0;i<8;i++){float sd=sign(uOpen[i]),op=abs(uOpen[i]);if(sd==0.||vR.y*sd<(sd>0.?.03:.02))continue;vec2 a=uCut[i].xy,b=uCut[i].zw,e=b-a;float L=length(e),u=clamp(dot(vR.xz-a,e)/(L*L),0.,1.);float d=length(vR.xz-a-e*u)+(n2-.5)*.014,w=.088*op*pow(sin(3.1416*clamp(u,.03,.97)),.6);sl=max(sl,1.-smoothstep(w*.8,w,d));lip=max(lip,(1.-smoothstep(w,w+.035,d))*step(.004,w));}
+      gSlit=sl;
       vec3 fill=mix(vec3(.16,.06,.028),vec3(.40,.21,.105),ns(vR*22.));fill=mix(fill,vec3(.66,.50,.24),step(.72,ns(vR*17.+3.)));fill=mix(fill,vec3(.07,.028,.015),step(.76,ns(vR*24.+9.)));fill=mix(fill,vec3(.55,.5,.42),.25*(1.-smoothstep(.2,.36,length(vR.xz)))*0.+.85*smoothstep(.27,.38,length(vR.xz)));
       skin=mix(skin,skin*.45+vec3(.40,.36,.29),lip*.6);
       diffuseColor.rgb=mix(mix(skin,fill,sl),inner,step(.5,vW));`)
@@ -541,14 +543,32 @@ const spills = []; const spill = (x, z, c) => { if (spills.length > 40) return; 
 const FOLK = {
   normal: {name: '阿明', tag: '一般客人', wait: 120, strict: 1, skin: 0xf0bd92, shirt: 0x2f6fb0, hair: 0x1d1613},
   rush: {name: '趕時間的小陳', tag: '急性子', wait: 80, strict: 1, skin: 0xe5a878, shirt: 0xe23d7d, hair: 0x2a1b12},
+  panda: {name: 'foodpanda', tag: '外送單', wait: 110, strict: 1},
   critic: {name: '食評家 白老師', tag: '美食評論家', wait: 110, strict: 1.6, skin: 0xf3cba6, shirt: 0x3c2f4d, hair: 0xb9b4ad}
 };
+// 外送訂單機：平板加出單機，放在檯面左後方
+const POS = {x: -3.05, z: -4.2}, pos = (() => {
+  const g = new THREE.Group(); g.position.set(POS.x, 0, POS.z); g.rotation.y = 0.3; scene.add(g); const dark = mat(0x1b1c1f, 0.45), shell = mat(0xe9e7e4, 0.5);
+  add(new THREE.BoxGeometry(1.0, 0.5, 0.75), shell, 0, 0.25, 0, g); add(new THREE.BoxGeometry(0.76, 0.03, 0.06), dark, 0, 0.505, 0.3, g); add(new THREE.CylinderGeometry(0.05, 0.05, 0.5, 12), dark, 0, 0.7, -0.15, g);
+  const scr = document.createElement('canvas'); scr.width = 512; scr.height = 400; const st = new THREE.CanvasTexture(scr); st.colorSpace = THREE.SRGBColorSpace;
+  const tab = new THREE.Group(); tab.position.set(0, 1.35, -0.05); tab.rotation.x = -0.42; g.add(tab); add(new THREE.BoxGeometry(1.36, 1.08, 0.07), dark, 0, 0, 0, tab); add(new THREE.PlaneGeometry(1.26, 0.984), new THREE.MeshBasicMaterial({map: st, toneMapped: false}), 0, 0, 0.037, tab, false);
+  const pc = document.createElement('canvas'); pc.width = 256; pc.height = 320; const pt = new THREE.CanvasTexture(pc); pt.colorSpace = THREE.SRGBColorSpace;
+  const pg = new THREE.PlaneGeometry(0.66, 0.82, 1, 10); pg.translate(0, 0.41, 0); const paper = add(pg, new THREE.MeshStandardMaterial({map: pt, roughness: 0.9, side: THREE.DoubleSide}), 0, 0.5, 0.3, g); paper.rotation.x = 0.95; paper.visible = false;
+  const text = (c, s, x, y, size, col, align = 'center') => { c.fillStyle = col; c.textAlign = align; c.font = `900 ${size}px "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif`; c.fillText(s, x, y); };
+  return {paper, print: 0, shown: '', draw(mode, flash) { const key = mode + flash + S.no + S.order; if (key === this.shown) return; this.shown = key; const c = scr.getContext('2d'), P = '#d70f64';
+      c.fillStyle = mode === 'ring' ? flash ? '#ffffff' : P : '#f4f1ee'; c.fillRect(0, 0, 512, 400); const a = mode === 'ring' && !flash ? '#ffffff' : P, b = mode === 'ring' && !flash ? '#ffffff' : '#2a1510';
+      if (mode === 'idle') { text(c, '外送接單中', 256, 190, 58, P); text(c, '目前沒有新訂單', 256, 255, 34, '#77706c'); }
+      else { text(c, mode === 'ring' ? '新訂單！' : '已接單', 256, 90, 72, a); text(c, 'foodpanda  #' + S.no, 256, 150, 34, b); text(c, `肉圓 × ${S.order}`, 256, 262, 86, b); text(c, S.memo, 256, 342, 29, b); }
+      st.needsUpdate = true; },
+    ticket() { const c = pc.getContext('2d'); c.fillStyle = '#fffdf6'; c.fillRect(0, 0, 256, 320); text(c, 'foodpanda', 128, 44, 32, '#1b1614'); text(c, '#' + S.no, 128, 92, 40, '#1b1614'); c.fillRect(16, 110, 224, 3); text(c, `肉圓 × ${S.order}`, 128, 168, 44, '#1b1614'); c.fillRect(16, 192, 224, 3); text(c, '外送', 128, 248, 44, '#1b1614'); pt.needsUpdate = true; this.print = 0.001; }};
+})();
+const MEMO = ['備註：請幫我剪開，謝謝', '備註：放門口就好，狗會咬人', '備註：我很餓，真的很餓', '備註：拜託不要炸成木炭'], bag = new THREE.Group(); scene.add(bag); bag.visible = false; { const p = mat(0xd70f64, 0.75); add(new THREE.BoxGeometry(4.5, 4.2, 1.9), p, 0, 0, 0, bag); add(new THREE.BoxGeometry(4.54, 0.16, 1.94), mat(0xf2eeee, 0.6), 0, 1.1, 0, bag); }
 let guest = null; const GZ = -6.95, HOLD = {x: -0.3, y: 2.5, z: -3.75};
 const SLOTS = [[], [[0, 0]], [[-0.53, 0], [0.53, 0]], [[-0.56, -0.34], [0.56, -0.34], [0, 0.63]]], RACKS = [-0.66, 0, 0.66].map(a => [Math.sin(a) * 1.93, Math.cos(a) * 1.93]); // 碗裡、網架上擺放的位置
 // 人物模型：Dhara / Anil by Vaibhav207 (Sketchfab, CC-BY-4.0)，由 bake_people.py 轉成精簡格式
 const b64 = (s, T) => { const q = atob(s), u = new Uint8Array(q.length); for (let i = 0; i < q.length; i++) u[i] = q.charCodeAt(i); return new T(u.buffer); };
 const loadTex = (src, srgb) => { const t = new THREE.Texture(), im = new Image(); t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; if (srgb) t.colorSpace = THREE.SRGBColorSpace; im.onload = () => { t.image = im; t.needsUpdate = true; }; im.src = src; return t; };
-const LOOK = {normal: ['anil', [2.1, 2.1, 2.2]], rush: ['anil', [5.5, 1.5, 0.9]], critic: ['dhara', [1.3, 1.3, 1.3]]}, cacheP = {}, frameM = (d, p) => { const x = d.clone().normalize(), y = p.clone().addScaledVector(x, -p.dot(x)).normalize(); return new THREE.Matrix4().makeBasis(x, y, x.clone().cross(y)); };
+const LOOK = {normal: ['anil', [2.1, 2.1, 2.2]], rush: ['anil', [5.5, 1.5, 0.9]], panda: ['anil', [10, 0.6, 1.9]], critic: ['dhara', [1.3, 1.3, 1.3]]}, cacheP = {}, frameM = (d, p) => { const x = d.clone().normalize(), y = p.clone().addScaledVector(x, -p.dot(x)).normalize(); return new THREE.Matrix4().makeBasis(x, y, x.clone().cross(y)); };
 function person(key) {
   if (cacheP[key]) return cacheP[key]; const d = PEOPLE[key], g = new THREE.Group(), J = d.joints.map(p => V3(...p)), N = PEOPLE.names, id = n => N.indexOf(n), bones = J.map((p, i) => { const b = new THREE.Bone(); b.name = N[i]; return b; });
   J.forEach((p, i) => { const m = /^(index|middle|ring|pinky|thumb)_0(\d)_(l|r)$/.exec(N[i]); if (!m) { g.add(bones[i]); if (i) bones[i].position.copy(p); return; } const q = m[2] === '1' ? id('hand_' + m[3]) : id(`${m[1]}_0${m[2] - 1}_${m[3]}`); bones[q].add(bones[i]); bones[i].position.copy(p).sub(J[q]); });
@@ -572,7 +592,7 @@ function person(key) {
 }
 function makeGuest(type) {
   if (guest) scene.remove(guest.g); const f = FOLK[type], [key, tint] = LOOK[type], q = person(key); q.mats[1].color.setRGB(...tint); q.arms.forEach(a => { a.H.set(a.s > 0 ? S.big ? 3.15 : 2.5 : -1.8, 0.3, -5.3); a.gk = a.fk = 0; }); scene.add(q.g);
-  guest = {type, f, g: q.g, arms: q.arms, sc: q.sc, y: q.y, front: q.front, mood: 'hope', act: 'look', at: 0};
+  const away = type === 'panda'; q.g.visible = !away; bag.visible = false; guest = {type, f, away, arr: away ? 1 : 0, g: q.g, arms: q.arms, sc: q.sc, y: q.y, front: q.front, mood: 'hope', act: 'look', at: 0};
 }
 const _S = V3(0, 0, 0), _E = V3(0, 0, 0), _D = V3(0, 0, 0), _P = V3(0, 0, 0), _t = V3(0, 0, 0);
 // 端碗的手勢（相對碗中心；由 src/test.js 的 fitGrip 依模型網格求出，手指貼著碗外壁、拇指扣在碗緣內側）
@@ -581,7 +601,7 @@ const GRIP = {
   dhara: {o: [-1.266, 0.447, -0.416], r: [0.495, 0.304, 1.962], f: [[0.33, 0.469, 0.035], [0.38, 0.578, 0.053], [0.558, 0.518, 0.131], [0.967, 0.546, 0.202]], t: [-0.16, -0.174, -0.228, 0.17, 0.525]}
 };
 // 手臂不能進入的實心物：[x, z, 半徑, 高]
-const solids = () => [...Object.values(SAUCE_POT).map(([x, z, , r]) => [x, z, r + 0.13, 0.88]), ...bowls.map(b => [b.hx, b.hz, 1.04 + BD, (b.x === b.hx && b.z === b.hz && b.y === b.hy ? 1.38 : 1.23)])];
+const solids = () => [[POS.x, POS.z, 0.6, 1.95], ...Object.values(SAUCE_POT).map(([x, z, , r]) => [x, z, r + 0.13, 0.88]), ...bowls.map(b => [b.hx, b.hz, 1.04 + BD, (b.x === b.hx && b.z === b.hz && b.y === b.hy ? 1.38 : 1.23)])];
 // 握拳（由 src/clip.js 的 fitFist 求出，手指貼著掌心不插進去）；u：拇指豎起，t：拇指扣在食指外
 const FIST = {
   anil: {f: [[1.058, 1.114, 1.063], [1.303, 1.256, 1.033], [1.128, 1.147, 0.941], [1.29, 1.34, 0.957]], u: [-0.769, 0.233, 0.214, -0.184, 0], t: [0.369, -0.304, -0.496, 0.193, 0]},
@@ -616,7 +636,7 @@ function contact(a, q, B, out) {
   return out.set(sx, up, fz > 0 ? Math.max(sz, fz) : sz);
 }
 function animGuest(dt) {
-  const q = guest, t = uT.value, key = LOOK[q.type][0]; q.at -= dt; const p = S.mode === 'play' ? S.patience : 1;
+  const q = guest, t = uT.value, key = LOOK[q.type][0]; if (q.away) return; q.at -= dt; const p = S.mode === 'play' ? S.patience : 1;
   if (S.mode !== 'done' && q.at <= 0) { q.act = pick(p < 0.35 ? ['tap', 'watch', 'shrug', 'tap'] : p < 0.65 ? ['watch', 'look', 'tap', 'shrug'] : ['look', 'lean', 'look', 'watch']); q.at = rnd(2.5, 4.5); q.mood = 'wait'; }
   let sway = Math.sin(t * 0.8) * 0.05, lean = 0, H = [[-1.8, 0.1, -5.32], [S.big ? 3.15 : 2.5, 0.1, -5.3]], R = [[0.12, 0.02, 0], [0.12, 0.05, 0]], curl = [0.16, 0.16], tap = 0, up = 0, fist = 0, gk = [0, 0];
   const act = S.mode === 'done' ? '' : q.mood === 'shock' ? 'shock' : q.act;
@@ -632,9 +652,10 @@ function animGuest(dt) {
     const two = mood === 'wait' || S.big; if (two) { H[1] = g(-1); R[1] = gr(-1); gk[1] = gk[0]; } else { H[1] = [2.0, 2.5, -4.35]; R[1] = [0, -0.25, -Math.PI / 2]; curl[1] = 0.5; }
     if (S.reveal > 0 && !two) { if (q.mood === 'happy') { H[1] = [1.75, 3.0 + Math.sin(t * 6) * 0.08, -4.0]; fist = up = 1; } else { H[1] = [1.75 + (mood === 'angry' ? Math.sin(t * 14) * 0.12 : 0), 3.0, -4.0]; R[1] = mood === 'angry' ? [0, -0.25, -Math.PI / 2] : [-1.4, 0, Math.sin(t * 9) * 0.25]; curl[1] = 0; fist = mood === 'angry' ? 1 : 0; } }
   }
-  const gp = q.g.position; gp.x = damp(gp.x, sway, 4, dt); gp.z = damp(gp.z, GZ + lean, 4, dt); gp.y = q.y + Math.sin(t * 1.7) * 0.012; q.g.updateMatrixWorld(true);
+  const gp = q.g.position; gp.x = damp(gp.x, sway, 4, dt); gp.z = damp(gp.z, GZ + lean, 4, dt); if (q.arr > 0) { q.arr = Math.max(0, q.arr - dt / 1.1); gp.x = sway + 8 * q.arr * q.arr; gp.z = GZ; } if (q.type === 'panda') bag.position.set(gp.x, 4.15, gp.z - 2.1); gp.y = q.y + Math.sin(t * 1.7) * 0.012; q.g.updateMatrixWorld(true);
   const B = solids();
   q.arms.forEach((a, i) => {
+    if (q.arr > 0) { a.H.set((i ? 1.7 : -1.7) + gp.x, 2.45, -4.8); a.R.set(0.12, 0, 0); a.c = 0.3; a.gk = a.fk = a.tu = 0; setFingers(a, G, 0, 0, t); setHand(a, q, a.H); return; }
     const hold = gk[i] > 0, f = hold ? 9 : 5; let fr = f; _v.set(...H[i]);
     { const h = Math.hypot(_v.x - a.H.x, _v.z - a.H.z), low = Math.min(_v.y, a.H.y) < 1.9; if (low && h > 0.12) { if (a.H.y < 2.35) { if (a.H.y < 2 && !hold) fr = 0; _v.x = lerp(a.H.x, _v.x, smooth(2, 2.35, a.H.y)); _v.z = lerp(a.H.z, _v.z, smooth(2, 2.35, a.H.y)); } _v.y = Math.max(_v.y, 2.5, a.H.y); } } // 先抬高、再平移、最後放下
     a.H.lerp(_v, 1 - Math.exp(-f * dt)); if (hold && S.mt > 1.75) { const k = smooth(1.75, 2, S.mt); a.H.lerp(_v.set(...H[i]), k); a.R.x = lerp(a.R.x, R[i][0], k); a.R.y = lerp(a.R.y, R[i][1], k); a.R.z = lerp(a.R.z, R[i][2], k); }
@@ -648,12 +669,16 @@ const _c3 = V3(0, 0, 0);
 let AC = null, fryGain = null, muted = false;
 function audioOn() { if (AC) { if (AC.state === 'suspended') AC.resume(); return; } try { AC = new (window.AudioContext || window.webkitAudioContext)(); const b = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (Math.random() < 0.004 ? 3 : 0.5); AC.noise = b; const s = AC.createBufferSource(), f = AC.createBiquadFilter(); s.buffer = b; s.loop = true; f.type = 'highpass'; f.frequency.value = 2600; fryGain = AC.createGain(); fryGain.gain.value = 0; s.connect(f).connect(fryGain).connect(AC.destination); s.start(); } catch (e) { AC = null; } }
 function beep(f0, f1, dur, vol = 0.15, type = 'sine') { if (!AC || muted) return; const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); o.connect(g).connect(AC.destination); o.start(); o.stop(t + dur); }
+// 接單提示音：自己合成的明亮鐘聲，像從平板小喇叭放出來
+function bell(f, at, dur, vol) { const t = AC.currentTime + at; for (const [m, v, d] of [[1, 1, 1], [2, 0.35, 0.6], [3.01, 0.22, 0.3]]) { const o = AC.createOscillator(), g = AC.createGain(); o.type = m === 1 ? 'triangle' : 'sine'; o.frequency.value = f * m; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol * v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur * d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + dur); } }
+function orderRing() { if (!AC || muted) return; for (const k of [0, 0.78]) [[1175, 0], [1568, 0.13], [1319, 0.26], [1976, 0.39]].forEach(([f, d]) => bell(f, k + d, 0.42, 0.2)); }
+function printSound() { if (!AC || muted) return; for (let i = 0; i < 26; i++) { const t = AC.currentTime + i * 0.045, s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = AC.noise; f.type = 'bandpass'; f.frequency.value = i % 2 ? 2400 : 3100; f.Q.value = 3; g.gain.setValueAtTime(i % 9 === 8 ? 0.02 : 0.22, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.035); s.connect(f).connect(g).connect(AC.destination); s.start(t, rnd(1)); s.stop(t + 0.04); } }
 function hiss(freq, dur, vol) { if (!AC || muted) return; const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(), t = AC.currentTime; s.buffer = AC.noise; f.type = 'bandpass'; f.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); s.connect(f).connect(g).connect(AC.destination); s.start(0, rnd(1)); s.stop(t + dur); }
 
 // =====================================================================================
 // 遊戲狀態
 // =====================================================================================
-const S = {mode: 'title', buns: [], tool: null, patience: 1, time: 0, log: [], served: 0, order: 1, big: false}, ptr = {down: false, x: 0, y: 0, w: V3(0, 0, 0)};
+const S = {mode: 'title', queue: [], scores: [], buns: [], tool: null, patience: 1, time: 0, log: [], served: 0, order: 1, big: false}, ptr = {down: false, x: 0, y: 0, w: V3(0, 0, 0)};
 const target = () => 0.085 * [0, 1, 1.7, 2.3][S.order], RATE = 0.034, DRAIN = 5;
 const note = (k, text) => { S.n[k] = (S.n[k] || 0) + 1; if (!S.log.includes(text)) S.log.push(text); };
 let toastT = 0; const toast = s => { $('toast').textContent = s; $('toast').classList.add('on'); toastT = 1.9; };
@@ -661,17 +686,35 @@ let sayT = 0; const say = (s, d = 3.2) => { $('say').textContent = s; $('say').c
 
 function newBun(x, z) {
   const m = bunMaterial(), seed = rnd(6), b = new Soft(wholeShape(seed), seed, null, m); b.place(x, 0.27, z, rnd(TAU)); b.region = 'plate'; scene.add(b.mesh);
-  const bun = {bodies: [b], mat: m, cook: 0, oil: 0, drain: 0, slot: 0, where: 'plate', drops: 0, cuts: []}; b.bun = bun; S.buns.push(bun); return bun;
+  const bun = {bodies: [b], mat: m, cook: 0, oil: 0, drain: 0, slot: 0, where: 'plate', drops: 0, cuts: [], side: []}; b.bun = bun; S.buns.push(bun); return bun;
 }
 const killBun = b => { b.bodies.forEach(q => { scene.remove(q.mesh); q.geo.dispose(); }); b.mat.dispose(); S.buns = S.buns.filter(q => q !== b); };
 const fillPlate = () => [[-0.49, -0.3], [0.49, -0.3], [0, 0.55]].forEach(([x, z]) => newBun(PLATE.x + x, PLATE.z + z));
+// 外送單：先響鈴，按「接單」才開始計時；外送員晚點才到
+function accept() { if (!S.ring) return; audioOn(); S.ring = false; document.body.classList.remove('ring'); beep(1500, 1900, 0.12, 0.12); printSound(); pos.ticket(); S.hold = 1.5; toast('已接單！外送員在路上'); }
+function arrive(q) { if (!q.away) return; q.away = false; q.arr = 1; q.g.visible = bag.visible = true; q.mood = 'hope'; q.act = 'look'; q.at = 3; }
+// 一天五位客人：種類和顆數都隨機，至少一張外送單，同一種客人不連續
+const DAY = 5;
+function newDay() {
+  const q = []; while (q.length < DAY) q.push(pick(Object.keys(FOLK).filter(k => k !== q[q.length - 1]))); if (!q.includes('panda')) q[1 + rnd(DAY - 1) | 0] = 'panda';
+  S.queue = q.map(k => [k, 1 + rnd(3) | 0]); S.scores = []; S.served = 0; begin(...S.queue[0]);
+}
+const RANKS = [[475, '肉圓之神', '全台中的肉圓攤都該來拜師。'], [425, '夜市傳說', '明天排隊的人會繞到巷子外。'], [350, '巷口人氣名店', '街坊鄰居都說要再來。'], [275, '熱血小老闆', '有模有樣了，再多炸幾天就更穩。'], [200, '油鍋實習生', '火候還要練，熱情先給滿分。'], [0, '今天先別提了', '收攤早點睡，明天又是一條好漢。']];
+function closeShop() { // 收攤：五位客人的總積分
+  const sum = S.scores.reduce((a, s) => a + s.total, 0), [, name, line] = RANKS.find(r => sum >= r[0]); let best = 0; try { best = +localStorage.getItem('bawan_day') || 0; if (sum > best) localStorage.setItem('bawan_day', sum); } catch (_) { }
+  S.closed = true; $('total').textContent = sum; $('rank').textContent = name; $('best').textContent = `收攤總積分，滿分 ${DAY * 100}・${sum > best ? '新紀錄！' : '最高 ' + best}`; $('quote').textContent = line;
+  fillRows(S.scores.map(s => [`${s.name} ${s.order}顆`, s.total, 100])); const top = S.scores.reduce((a, s) => s.total > a.total ? s : a); $('log').textContent = `今天賣出 ${S.scores.reduce((a, s) => a + s.order, 0)} 顆肉圓，最滿意的是${top.name}。`; $('next').textContent = '明天再營業'; document.querySelector('.sheet').scrollTop = 0;
+  [523, 659, 784, 1047].forEach((f, i) => AC && !muted && bell(f, i * 0.14, 0.6, 0.16));
+}
+const fillRows = rows => $('rows').replaceChildren(...rows.map(([a, v, m]) => { const d = document.createElement('div'), l = document.createElement('span'), b = document.createElement('i'), n = document.createElement('b'); l.textContent = a; b.style.setProperty('--v', v / m); n.textContent = `${v}/${m}`; d.append(l, b, n); return d; }));
 const zh = n => ['', '一', '兩', '三'][n];
 function begin(type, order = 1) {
   [...S.buns].forEach(killBun); spills.splice(0).forEach(m => scene.remove(m)); sauces.forEach(s => s.clear()); parts.length = 0;
-  Object.assign(S, {mode: 'play', tool: null, patience: 1, time: 0, log: [], n: {}, bowl: null, pick: null, puff: 0, grip: 0, held: null, target: null, wait: false, slip: 0, yaw: 0, cut: 0, reveal: 0, nag: 0, cuts: 0, nextLine: 0.78, hint: '', order, big: order > 1, tip: 0, tipTo: null, scoop: null, goNext: 0, drained: 0});
+  Object.assign(S, {mode: 'play', tool: null, patience: 1, time: 0, log: [], n: {}, bowl: null, pick: null, puff: 0, grip: 0, held: null, target: null, wait: false, slip: 0, yaw: 0, cut: 0, reveal: 0, nag: 0, cuts: 0, nextLine: 0.78, hint: '', order, big: order > 1, tip: 0, tipTo: null, scoop: null, goNext: 0, drained: 0, closed: false, ring: type === 'panda', rt: 0.35, no: 100 + rnd(900) | 0, memo: pick(MEMO)}); pos.paper.visible = false; pos.print = 0; document.body.classList.toggle('ring', S.ring);
   const k = S.big ? 1 : 0; setBowl(k ? 0.4 : 0); sauce = sauces[k]; Object.assign(WORK, k ? {x: 1.55, z: 3.95} : {x: 1.12, z: 3.5}); Object.assign(HOLD, k ? {x: 0, z: -3.4} : {x: -0.3, z: -3.75});
   bowls.forEach(b => { [b.hx, b.hz] = b.at[k]; b.mesh.geometry = bowlGeos[k]; b.stacks.forEach((s, i) => { s.visible = i === k; }); b.x = b.hx; b.y = b.hy; b.z = b.hz; b.buns = []; }); makeGuest(type); Object.values(tools).forEach(restTool); fillPlate();
-  $('who').textContent = guest.f.name; $('tag').textContent = `肉圓 ${order} 顆`; document.body.dataset.mode = 'play'; setTool(null);
+  $('who').textContent = guest.f.name; $('tag').textContent = `${S.ring ? '外送 ' : ''}肉圓 ${order} 顆・${S.served + 1}/${DAY}`; document.body.dataset.mode = 'play'; setTool(null);
+  if (S.ring) { sayT = 0; $('say').classList.remove('on'); return; }
   say(order === 1 ? {normal: '老闆，一份肉圓！', rush: '老闆，肉圓一份，我機車沒熄火！', critic: '聽說你們家肉圓不錯？讓我鑑定一下。'}[type] : {normal: `老闆，肉圓${zh(order)}顆，裝一碗！`, rush: `${zh(order)}顆！老闆，${zh(order)}顆一起炸比較快啦！`, critic: `${zh(order)}顆。我要看你每一顆是不是都一樣好。`}[type]);
 }
 const count = (...w) => S.buns.filter(b => w.includes(b.where)).length, full = () => S.bowl && S.bowl.buns.length >= S.order;
@@ -752,7 +795,7 @@ function aim() { nd.set(ptr.x / innerWidth * 2 - 1, 1 - ptr.y / innerHeight * 2)
 const zoom = () => 12.4 / Math.max(5, cur.p.distanceTo(cur.t)), px2 = c => { _v.set(c.x, c.y, c.z).project(cam); return Math.hypot((_v.x + 1) / 2 * innerWidth - ptr.x, (1 - _v.y) / 2 * innerHeight - ptr.y); };
 const cv = $('c');
 cv.addEventListener('pointerdown', e => {
-  if (S.mode !== 'play' || ptr.down) return; e.preventDefault(); audioOn(); try { cv.setPointerCapture(e.pointerId); } catch (_) { }
+  if (S.mode !== 'play' || ptr.down || S.ring) return; e.preventDefault(); audioOn(); try { cv.setPointerCapture(e.pointerId); } catch (_) { }
   ptr.id = e.pointerId; ptr.x = e.clientX; ptr.y = e.clientY; ptr.sx = e.clientX; ptr.sy = e.clientY; ptr.t = performance.now(); ptr.lx = ptr.x; ptr.ly = ptr.y; ptr.v = 0;
   if (!(S.bowl && S.bowl.buns.length) && !S.held) for (const b of bowls) { if (b === S.pick) continue; const v = V3(b.hx, b.hy + 0.3, b.hz).project(cam); if (Math.hypot((v.x + 1) / 2 * innerWidth - ptr.x, (1 - v.y) / 2 * innerHeight - ptr.y) < (S.big ? 74 : 56)) { S.pick = b; toast('拿了' + b.name); beep(900, 500, 0.07, 0.1); return; } }
   let best = null, bd = 46; for (const t of Object.values(tools)) { if (t.k === S.tool) continue; const off = t.k === 'tongs' ? [0, 0.1, 1] : t.k === 'ladle' ? [0, 0.2, 0] : t.k === 'scissors' ? [0, 0, 0.7] : [-0.3, 0, 0], p = t.rest.clone().add(V3(...off)).project(cam), d = Math.hypot((p.x + 1) / 2 * innerWidth - ptr.x, (1 - p.y) / 2 * innerHeight - ptr.y); if (d < bd) { bd = d; best = t.k; } }
@@ -772,7 +815,7 @@ function doCut() {
   if (!B || Math.hypot(p.x - B.x, p.z - B.z) > BOWL_R + 0.05) { note('miss', '剪刀剪到碗外面'); toast('剪到碗外面了！'); beep(160, 90, 0.2, 0.15, 'square'); return; }
   let bun = null, A = null; for (const q of [...B.buns].sort((m, n) => Math.hypot(m.bodies[0].c.x - p.x, m.bodies[0].c.z - p.z) - Math.hypot(n.bodies[0].c.x - p.x, n.bodies[0].c.z - p.z))) { if (q.cuts.length < 8 && (A = q.bodies[0].slit(p.x, p.z, dx, dz))) { bun = q; break; } } if (!B.buns.length) return;
   if (!A) { toast('沒剪到肉圓，對準一點'); return; }
-  bun.mat.u.uCut.value[bun.cuts.length].set(...A); bun.cuts.push(0); if (bun.cuts.length === 2) S.goNext = 0.5; sauce.live = 3; S.puff = 1; if (navigator.vibrate) try { navigator.vibrate(12); } catch (_) { }
+  bun.mat.u.uCut.value[bun.cuts.length].set(...A.slice(0, 4)); bun.side[bun.cuts.length] = A[4]; bun.cuts.push(0); if (bun.cuts.length === 2) S.goNext = 0.5; sauce.live = 3; S.puff = 1; if (navigator.vibrate) try { navigator.vibrate(12); } catch (_) { }
   for (let i = 0; i < 5; i++) part('drip', p.x + rnd(-0.1, 0.1), 0.5, p.z + rnd(-0.1, 0.1), 0.015, 0.5, 0xd9a860, rnd(-1, 1), 2, rnd(-1, 1));
 }
 function useTool(dt) {
@@ -846,12 +889,12 @@ function score() {
   return {rows, total, line, mood: total >= 80 ? 'happy' : hi > 1.45 || drops ? 'shock' : total < 60 ? 'angry' : 'wait', title: total >= 90 ? '肉圓界傳奇' : total >= 75 ? '專業肉圓師傅' : total >= 60 ? '普通小吃店水準' : total >= 40 ? '老闆需要再練練' : '建議今天先休息'};
 }
 function serve() {
-  if (S.mode !== 'play' || !full() || S.held) return; if (S.tool) setTool(null); S.mode = 'done'; S.res = score(); S.reveal = -2.1; S.from = {x: S.bowl.x, z: S.bowl.z}; S.mt = 0; document.body.dataset.mode = 'done'; beep(1200, 1200, 0.5, 0.12); beep(1800, 1800, 0.6, 0.08); guest.mood = 'hope'; $('say').classList.remove('on');
+  if (S.mode !== 'play' || !full() || S.held) return; if (S.tool) setTool(null); S.mode = 'done'; S.res = score(); arrive(guest); S.reveal = -2.1; S.from = {x: S.bowl.x, z: S.bowl.z}; S.mt = 0; document.body.dataset.mode = 'done'; beep(1200, 1200, 0.5, 0.12); beep(1800, 1800, 0.6, 0.08); guest.mood = 'hope'; $('say').classList.remove('on');
 }
 function showResult() {
   const r = S.res; let best = 0; try { best = +localStorage.getItem('bawan_best') || 0; if (r.total > best) localStorage.setItem('bawan_best', r.total); } catch (_) { }
-  $('total').textContent = r.total; $('rank').textContent = r.title; $('quote').textContent = `${guest.f.name}：「${r.line}」`; $('best').textContent = r.total > best ? '新紀錄！' : '最高分 ' + best;
-  $('rows').replaceChildren(...r.rows.map(([a, v, m]) => { const d = document.createElement('div'), l = document.createElement('span'), b = document.createElement('i'), n = document.createElement('b'); l.textContent = a; b.style.setProperty('--v', v / m); n.textContent = `${v}/${m}`; d.append(l, b, n); return d; }));
+  $('total').textContent = r.total; $('rank').textContent = r.title; $('quote').textContent = guest.type === 'panda' ? `外送顧客 ${'★'.repeat(clamp(Math.round(r.total / 20), 1, 5)).padEnd(5, '☆')}「${r.line}」` : `${guest.f.name}：「${r.line}」`; $('best').textContent = r.total > best ? '新紀錄！' : '最高分 ' + best;
+  fillRows(r.rows); S.scores.push({name: {normal: '阿明', rush: '小陳', critic: '白老師', panda: '外送單'}[guest.type], order: S.order, total: r.total}); $('next').textContent = S.scores.length >= DAY ? '收攤結算' : `下一位客人（${S.scores.length}/${DAY}）`;
   $('log').textContent = S.log.length ? '失誤：' + S.log.join('、') : '零失誤，漂亮！'; document.body.dataset.mode = 'result';
 }
 
@@ -865,7 +908,7 @@ function hint() {
   if (rack.length) { const d = Math.min(...rack.map(b => b.drain)); if (d < 1 && !S.pick) return `瀝油中 ${Math.round(d * 100)}%，油滴完再裝碗`; if (!S.pick) return '瀝好了！點一疊橘碗或綠碗，拿一個過來'; return k === 'tongs' ? many ? `把肉圓夾進碗裡（${B ? B.buns.length : 0}／${S.order}）` : '把網架上的肉圓夾進碗裡' : '拿夾子，把肉圓夾進碗裡'; }
   return '拿起夾子';
 }
-const NAG = ['老闆，肉圓還在裡面讀書嗎？', '請問今天是現炸還是現等？', '我只是想吃個肉圓，不是要等一場演唱會。', '老闆，你是不是忘記我了？'], NAGR = ['快快快，我機車停紅線！', '老闆～好了沒？好了沒？', '我外送都送完三單了！', '老闆，你是不是忘記我了？'];
+const NAGP = ['老闆，我後面還有兩單耶！', '顧客一直傳訊息問我到哪了……', '再不出餐我要被扣分了啦！', '老闆，你是不是忘記我了？'], NAG = ['老闆，肉圓還在裡面讀書嗎？', '請問今天是現炸還是現等？', '我只是想吃個肉圓，不是要等一場演唱會。', '老闆，你是不是忘記我了？'], NAGR = ['快快快，我機車停紅線！', '老闆～好了沒？好了沒？', '我外送都送完三單了！', '老闆，你是不是忘記我了？'];
 
 // ---- camera
 const shot = {p: V3(0, 9.3, 8.9), t: V3(0, 0, 0.75)}, cur = {p: V3(0, 6, 12), t: V3(0, 1, -3)}, want = {p: V3(0, 0, 0), t: V3(0, 0, 0)};
@@ -873,6 +916,7 @@ const shot = {p: V3(0, 9.3, 8.9), t: V3(0, 0, 0.75)}, cur = {p: V3(0, 6, 12), t:
 const aimAt = (x, y, z, dist, el, yaw = 0) => { el *= Math.PI / 180; want.t.set(x, y, z); want.p.set(x + Math.sin(yaw) * Math.cos(el) * dist, y + Math.sin(el) * dist, z + Math.cos(yaw) * Math.cos(el) * dist); };
 const wide = () => { want.p.copy(shot.p); want.t.copy(shot.t); };
 function stageCam() {
+  if (S.ring || S.hold > 0) return S.stage = 'ring', aimAt(POS.x + 0.1, S.ring ? 0.95 : 0.75, POS.z, 4.9, 43, 0.3);
   const k = S.tool, t = uT.value, pot = S.buns.filter(b => b.where === 'pot'), rack = S.buns.filter(b => b.where === 'rack'), cooked = rack.filter(b => b.cook > 0.3), sent = count('pot', 'rack', 'ladle', 'bowl'), T = target(), drift = Math.sin(t * 0.35) * 0.06;
   const plating = () => S.big ? aimAt(0.55, 0.4, 2.75, 10.8, 54) : aimAt(0.4, 0.5, 2.35, 9.6, 54);
   if (S.held) { if (k === 'ladle') return S.stage = 'lift', S.pick ? wide() : aimAt(0, 0.8, 0.95, 9.4, 50); if (S.held.cook > 0.3 && S.pick) return S.stage = 'plating', plating(); return S.stage = 'carry', wide(); }
@@ -891,7 +935,7 @@ function stageCam() {
 function camera(dt) {
   let k = 2.6; const t = uT.value;
   if (S.mode === 'title') { want.p.set(Math.sin(t * 0.25) * 0.8, 6.2, 6.6); want.t.set(0, -1.15, -1.1); }
-  else if (S.mode === 'play') { if (!ptr.down || S.held) stageCam(); if (S.held) k = 2; }
+  else if (S.mode === 'play') { S.hold = Math.max(0, (S.hold || 0) - dt); if (!ptr.down || S.held) stageCam(); if (S.held) k = 2; }
   else if (S.reveal < 0) { want.p.set(0, 6.4, 3.4); want.t.set(0, 1.2, -4); k = 2.2; } else if (S.reveal < 2.6) { want.p.set(0, S.big ? 6.6 : 6.1, S.big ? 4.2 : 3.2); want.t.set(0, 2.1, -3.8); k = 3; } else { want.p.set(0, 7, 4.2); want.t.set(0, 0.2, -3); k = 2.2; }
   const a = 1 - Math.exp(-k * dt); cur.p.lerp(want.p, a); cur.t.lerp(want.t, a); cam.position.copy(cur.p); cam.lookAt(cur.t); cam.updateMatrixWorld(); if (ptr.down && S.mode === 'play') aim();
 }
@@ -902,11 +946,14 @@ addEventListener('resize', resize);
 const H = 1 / 120; let acc = 0; const _c = new THREE.Color(), _s = V3(1, 1, 1), _i = new THREE.Quaternion();
 function tick(dt) {
   uT.value += dt; const t = uT.value;
-  if (S.mode === 'play') {
-    S.time += dt; S.patience = clamp(1 - S.time / (guest.f.wait * (1.1 + 0.5 * (S.order - 1))), 0, 1); if (S.patience < S.nextLine) { S.nextLine -= 0.22; say((guest.type === 'rush' ? NAGR : NAG)[Math.min(3, S.nag++)]); guest.mood = 'bored'; }
+  pos.draw(S.ring && S.mode === 'play' ? 'ring' : guest.type === 'panda' && S.mode !== 'title' ? 'took' : 'idle', S.ring && Math.sin(t * 9) > 0 ? 1 : 0); if (pos.print > 0) { pos.print = Math.min(1, pos.print + dt / 1.2); pos.paper.visible = true; pos.paper.scale.y = pos.print; }
+  if (S.mode === 'play' && S.ring) { S.rt -= dt; if (S.rt <= 0) { S.rt = 2.5; orderRing(); try { navigator.userActivation && navigator.userActivation.hasBeenActive && navigator.vibrate([120, 80, 120]); } catch (_) { } } }
+  else if (S.mode === 'play') {
+    if (guest.away && S.patience < 0.7) { arrive(guest); say(`你好，foodpanda 取餐！${S.no} 好了嗎？`); beep(700, 950, 0.15, 0.1); }
+    S.time += dt; S.patience = clamp(1 - S.time / (guest.f.wait * (1.1 + 0.5 * (S.order - 1))), 0, 1); if (S.patience < S.nextLine) { S.nextLine -= 0.22; if (guest.away) toast('外送員距離 500 公尺'); else { say(({rush: NAGR, panda: NAGP}[guest.type] || NAG)[Math.min(3, S.nag++)]); guest.mood = 'bored'; } }
     useTool(dt); if (!S.held && !S.target && !count('plate') && S.buns.length - count('floor') < S.order) { S.buns.filter(b => b.where === 'floor').forEach(killBun); for (const [x, z] of [[-0.49, -0.3], [0.49, -0.3], [0, 0.55]].slice(0, S.order - S.buns.length)) newBun(PLATE.x + x, PLATE.z + z); toast('再補幾顆生肉圓'); }
   } else if (S.mode === 'done') {
-    S.mt += dt; const B = S.bowl, k = smooth(0.3, 1.25, S.mt), ox = B.x, oy = B.y, oz = B.z; B.x = lerp(S.from.x, HOLD.x, k); B.z = lerp(S.from.z, HOLD.z, k); B.y = 2.95 * smooth(0, 0.5, S.mt) - (2.95 - HOLD.y) * smooth(0.95, 1.3, S.mt); for (const { bodies: [b] } of B.buns) { b.move(B.x - ox, B.y - oy, B.z - oz); b.sync(); } const r0 = S.reveal; S.reveal += dt; if (r0 < 0 && S.reveal >= 0) { guest.mood = S.res.mood; say(S.res.line, 4); if (S.res.mood === 'happy') { beep(660, 880, 0.15, 0.12); setTimeout(() => beep(880, 1320, 0.25, 0.12), 150); } else beep(300, 140, 0.4, 0.12, 'triangle'); } if (r0 < 2.9 && S.reveal >= 2.9) showResult();
+    S.mt += dt; const B = S.bowl, k = smooth(0.3, 1.25, S.mt), ox = B.x, oy = B.y, oz = B.z; B.x = lerp(S.from.x, HOLD.x, k); B.z = lerp(S.from.z, HOLD.z, k); B.y = 2.95 * smooth(0, 0.5, S.mt) - (2.95 - HOLD.y) * smooth(0.95, 1.3, S.mt); for (const { bodies: [b] } of B.buns) { b.move(B.x - ox, B.y - oy, B.z - oz); b.sync(); } const r0 = S.reveal; S.reveal += dt; if (r0 < 0 && S.reveal >= 0) { guest.mood = S.res.mood; say(guest.type !== 'panda' ? S.res.line : S.res.total >= 80 ? '看起來超好吃，我出發了！' : S.res.total < 60 ? '呃……這碗我真的要送嗎？' : '好，收到，我送過去！', 4); if (S.res.mood === 'happy') { beep(660, 880, 0.15, 0.12); setTimeout(() => beep(880, 1320, 0.25, 0.12), 150); } else beep(300, 140, 0.4, 0.12, 'triangle'); } if (r0 < 2.9 && S.reveal >= 2.9) showResult();
   }
   if (S.mode === 'play') bowls.forEach(b => { const on = b === S.pick, dx = (on ? WORK.x : b.hx) - b.x, dz = (on ? WORK.z : b.hz) - b.z, far = Math.hypot(dx, dz); if (b.buns.length) return; const fly = on ? S.tool ? 3.8 : 2.3 : 3; if (far > 0.05) { b.y = damp(b.y, fly, 13, dt); if (b.y > fly - 0.4) { b.x = damp(b.x, b.x + dx, 9, dt); b.z = damp(b.z, b.z + dz, 9, dt); } } else { b.x += dx * 0.3; b.z += dz * 0.3; b.y = damp(b.y, on ? 0 : b.hy, 12, dt); } if (on && far < 0.02 && b.y < 0.02) { b.x = WORK.x; b.z = WORK.z; b.y = 0; } });
   bowls.forEach(b => b.mesh.position.set(b.x, b.y, b.z)); if (S.bowl) sauce.mesh.position.set(S.bowl.x, S.bowl.y, S.bowl.z);
@@ -920,7 +967,7 @@ function tick(dt) {
     if (bun.where === 'rack' && bun.cook > 0.2 && S.mode === 'play') { // 瀝油：油一滴一滴落下，表面油光慢慢退
       const d0 = bun.drain, b = bun.bodies[0]; bun.drain = Math.min(1, bun.drain + dt / DRAIN); bun.oil = 1 - 0.6 * bun.drain; if (Math.random() < dt * 26 * (1.08 - bun.drain)) { const a = rnd(TAU), r = rnd(0.1, 0.5); part('drip', b.c.x + Math.cos(a) * r, RACK_Y - 0.05, b.c.z + Math.sin(a) * r, rnd(0.02, 0.036), 0.28, 0xe9a52c, 0, -0.3, 0); if (Math.random() < 0.3) hiss(2200, 0.05, 0.04); } if (d0 < 1 && bun.drain >= 1) { beep(980, 1300, 0.1, 0.08); if (!S.buns.some(q => q.where === 'rack' && q.cook > 0.2 && q.drain < 1)) toast('瀝好了！'); }
     }
-    if (inOil) { bun.oil = 1; bun.drain = 0; } bun.cuts.forEach((c, i) => { bun.mat.u.uOpen.value[i] = bun.cuts[i] = damp(c, 1, 5, dt); }); bun.mat.u.uCook.value = bun.cook; bun.mat.u.uOil.value = damp(bun.mat.u.uOil.value, bun.oil, 1.5, dt);
+    if (inOil) { bun.oil = 1; bun.drain = 0; } bun.cuts.forEach((c, i) => { bun.cuts[i] = damp(c, 1, 5, dt); bun.mat.u.uOpen.value[i] = bun.cuts[i] * bun.side[i]; }); bun.mat.u.uCook.value = bun.cook; bun.mat.u.uOil.value = damp(bun.mat.u.uOil.value, bun.oil, 1.5, dt);
     if (S.mode === 'done' || S.mode === 'result') { if (bun.where === 'bowl') continue; }
     for (const b of bun.bodies) { if (b.quiet > 0.6) continue; for (let i = 0; i < steps; i++) b.step(H, collide); b.sync(); if (steps) { const v = Math.hypot(b.vc.x, b.vc.y, b.vc.z); b.quiet = v < 0.07 && ['plate', 'counter', 'bowl', 'floor', 'rack'].includes(b.region) ? b.quiet + dt : 0; } if (b.region === 'bowl') moved = true; }
   }
@@ -942,10 +989,10 @@ function tick(dt) {
 let last = 0, slow = 0, frames = 0; function loop(now) { requestAnimationFrame(loop); const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; if (window.__hold) return; tick(dt); renderer.render(scene, cam); if (++frames > 60 && !S.low && document.visibilityState === 'visible') { slow = lerp(slow, dt, 0.02); if (slow > 0.03) { S.low = true; resize(); } } }
 
 // ---- buttons
-const ORDER = ['normal', 'rush', 'critic']; $('bar').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { audioOn(); setTool(b.dataset.k === S.tool ? null : b.dataset.k); } });
+$('bar').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { audioOn(); setTool(b.dataset.k === S.tool ? null : b.dataset.k); } });
 $('snip').addEventListener('click', snip); $('turn').addEventListener('click', () => { S.yaw = (S.yaw + Math.PI / 4); if (S.yaw > Math.PI * 0.7) S.yaw -= Math.PI; }); $('serve').addEventListener('click', serve);
-$('start').addEventListener('click', () => { audioOn(); begin('normal', 1); }); $('next').addEventListener('click', () => { ++S.served; begin(ORDER[S.served % 3], S.served < 3 ? S.served + 1 : 1 + rnd(3) | 0); }); $('again').addEventListener('click', () => begin(guest.type, S.order)); $('mute').addEventListener('click', () => { muted = !muted; $('mute').textContent = muted ? '開聲音' : '靜音'; });
+$('start').addEventListener('click', () => { audioOn(); newDay(); }); $('next').addEventListener('click', () => { audioOn(); if (S.closed) newDay(); else if (S.scores.length >= DAY) closeShop(); else begin(...S.queue[++S.served]); }); $('take').addEventListener('click', accept); $('mute').addEventListener('click', () => { muted = !muted; $('mute').textContent = muted ? '開聲音' : '靜音'; });
 S.n = {}; S.patience = 1; person('dhara'); makeGuest('normal'); Object.values(tools).forEach(restTool); fillPlate(); resize(); requestAnimationFrame(loop);
-window.__g = {PEOPLE, FIST, RACKS, WORK, get BD() { return BD; }, GRIP, LOOK, HOLD, SAUCE_POT, EDGE, setHand, setFingers, solids, get guest() { return guest; }, animGuest, S, ptr, tools, get sauce() { return sauce; }, bowls, tick, cam, render: () => renderer.render(scene, cam), begin, setTool, serve, snip};
+window.__g = {newDay, RANKS, pos, accept, orderRing, get AC() { return AC; }, PEOPLE, FIST, RACKS, WORK, get BD() { return BD; }, GRIP, LOOK, HOLD, SAUCE_POT, EDGE, setHand, setFingers, solids, get guest() { return guest; }, animGuest, S, ptr, tools, get sauce() { return sauce; }, bowls, tick, cam, render: () => renderer.render(scene, cam), begin, setTool, serve, snip};
 
 }</script></body></html>
